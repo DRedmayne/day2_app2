@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenAI Apple Q2 Finance Research Assistant</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <span class="badge-pill">Equity Research Assistant • Apple (AAPL) Q2 2026</span>
+      <h1>GenAI Finance & Research Hub</h1>
+      <p class="subtitle">Analyzing Apple's Fiscal Q2 2026 Earnings Call, Sentiment, Forward-Looking Statements, and Subsequent Developments</p>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="sidebar">
+      <section class="panel">
+        <h3>Live Market & AI Analysis</h3>
+        <form id="ticker-form">
+          <label for="ticker">Ticker</label>
+          <input id="ticker" name="ticker" type="text" value="AAPL" required />
+
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.25rem;">
+            <button type="button" class="quick-ticker" data-ticker="AAPL">AAPL</button>
+            <button type="button" class="quick-ticker" data-ticker="MSFT">MSFT</button>
+            <button type="button" class="quick-ticker" data-ticker="NVDA">NVDA</button>
+            <button type="button" class="quick-ticker" data-ticker="GOOGL">GOOGL</button>
+            <button type="button" class="quick-ticker" data-ticker="AMZN">AMZN</button>
+            <button type="button" class="quick-ticker" data-ticker="TSLA">TSLA</button>
+          </div>
+
+          <label for="twelvedata-key" style="margin-top: 0.5rem;">Twelve Data API Key</label>
+          <input id="twelvedata-key" name="twelvedata-key" type="password" placeholder="Twelve Data key (saved locally)" />
+          <p class="field-hint">Free key at <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">twelvedata.com</a></p>
+
+          <label for="openrouter-key">OpenRouter API Key</label>
+          <input id="openrouter-key" name="openrouter-key" type="password" placeholder="sk-or-... (optional, saved locally)" />
+
+          <button type="submit">Fetch Live Price & Generate Note</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h3>Quick Financial Highlights</h3>
+        <div style="font-size: 0.9rem; display: grid; gap: 0.5rem;">
+          <div><strong>Revenue:</strong> $111.2B (+17% YoY)</div>
+          <div><strong>iPhone:</strong> $57.0B (+22% YoY)</div>
+          <div><strong>Services:</strong> $31.0B (+16% YoY)</div>
+          <div><strong>EPS:</strong> $2.01 (+22% YoY)</div>
+          <div><strong>Gross Margin:</strong> 49.3%</div>
+          <div><strong>Net Cash:</strong> $62.0B</div>
+        </div>
+        <button id="load-packet-btn" class="secondary-btn" style="margin-top: 1rem;">View Full Research Packet JSON</button>
+      </section>
+    </div>
+
+    <div class="results-panel">
+      <section class="panel">
+        <div class="nav-tabs" id="research-tabs">
+          <button class="tab-btn active" data-target="sec-1">1. Management Emphasis</button>
+          <button class="tab-btn" data-target="sec-2">2. Tone & Sentiment</button>
+          <button class="tab-btn" data-target="sec-3">3. Forward-Looking</button>
+          <button class="tab-btn" data-target="sec-4">4. Context & Subsequent</button>
+          <button class="tab-btn" data-target="sec-5">5. Next Quarter Markers</button>
+          <button class="tab-btn" data-target="sec-live" style="background: #bae6fd; color: #0369a1;">Live Stock / AI</button>
+        </div>
+
+        <div id="research-content" style="margin-top: 1.5rem;">
+          <!-- Section 1 -->
+          <div id="sec-1" class="research-note-section active">
+            <h3>1. What Management Emphasized in Q2 2026</h3>
+            <p>Management delivered a record-breaking March quarter across products and services, despite advanced-node supply constraints:</p>
+            
+            <div class="metric-grid">
+              <div class="metric-card">
+                <div class="metric-value">$111.2B</div>
+                <div class="metric-label">Total Revenue (+17%)</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">$57.0B</div>
+                <div class="metric-label">iPhone Revenue (+22%)</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">$31.0B</div>
+                <div class="metric-label">Services Record (+16%)</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">$2.01</div>
+                <div class="metric-label">Diluted EPS (+22%)</div>
+              </div>
+            </div>
+
+            <ul>
+              <li><strong>Products & Segments:</strong> iPhone 17 family achieved the most popular launch lineup in Apple history, driven by A19/A19 Pro chips, Apple Intelligence, and 99% U.S. customer satisfaction. Mac revenue rose 6% to $8.4B with strong demand for MacBook Neo pulling schools (like Kansas City Public Schools) away from Chromebooks and Windows PCs. iPad revenue reached $6.9B (+8%), and Wearables/Home/Accessories hit $7.9B (+5%).</li>
+              <li><strong>Geographic Momentum:</strong> March quarter revenue records and double-digit growth in every geographic segment, including Greater China (+28% in Q2, +33% for first half) and emerging markets like India.</li>
+              <li><strong>CEO Transition:</strong> Formal announcement that Tim Cook transitions to Executive Chairman on Sept 1st, 2026, with brilliant engineer and longtime leader John Ternus stepping in as CEO.</li>
+            </ul>
+          </div>
+
+          <!-- Section 2 -->
+          <div id="sec-2" class="research-note-section">
+            <h3>2. Tone & Sentiment Analysis</h3>
+            <p>Lexicon-based sentiment measurements indicate an overwhelmingly positive tone from company executives, contrasted with analytical probing from financial analysts.</p>
+            
+            <div class="metric-grid">
+              <div class="metric-card">
+                <div class="metric-value">0.0339</div>
+                <div class="metric-label">Company Sentiment Density</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">0.0024</div>
+                <div class="metric-label">Analyst Sentiment Density</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">0.0574</div>
+                <div class="metric-label">Top Speaker: John Ternus</div>
+              </div>
+            </div>
+
+            <ul>
+              <li><strong>Speaker Breakdown:</strong> Incoming CEO John Ternus (+0.0574) and CEO Tim Cook (+0.0492) expressed extreme optimism regarding roadmap strength and product momentum. CFO Kevan Parekh maintained a disciplined financial tone (+0.0374).</li>
+              <li><strong>Analyst Tone:</strong> Most negative speakers by density metric were Ben Reitzes (Melius Research, -0.0089), Wamsi Mohan (Bank of America, -0.0084), and Samik Chatterjee (JP Morgan, -0.0056).</li>
+              <li><strong>Methodology Caveats:</strong> Management is structurally more positive than analysts on earnings calls. Furthermore, analyst question turns are absent from the primary transcript text in this packet, so analyst sentiment density cannot be independently verified from context.</li>
+            </ul>
+          </div>
+
+          <!-- Section 3 -->
+          <div id="sec-3" class="research-note-section">
+            <h3>3. Specific Forward-Looking Statements</h3>
+            <p>Management provided explicit guidance for the upcoming June quarter and operational outlook:</p>
+
+            <div class="quote-box">
+              "We expect our June quarter total company revenue to grow by 14%-17% year-over-year, which comprehends our best view of constrained supply." — Kevan Parekh (Turn 34)
+            </div>
+            <div class="quote-box">
+              "We expect gross margin to be between 47.5% and 48.5%. We expect operating expenses to be between $18.8 billion and $19.1 billion." — Kevan Parekh (Turn 35)
+            </div>
+            <div class="quote-box">
+              "For the June quarter, and what's embedded in the guidance... we expect significantly higher memory costs. They are also partly offset by the benefit of carry-in inventory. Beyond the June quarter, we believe memory costs will drive an increasing impact on our business." — Tim Cook (Turn 55-56)
+            </div>
+            <div class="quote-box">
+              "We think, looking forward, that the Mac mini and the Mac Studio may take several months to reach supply-demand balance." — Tim Cook (Turn 40)
+            </div>
+          </div>
+
+          <!-- Section 4 -->
+          <div id="sec-4" class="research-note-section">
+            <h3>4. Context & Subsequent Developments</h3>
+            <p>Evaluating primary Q2 statements against subsequent Q3 FY2026 press coverage (July 30/31, 2026 call) and macro conditions:</p>
+            <ul>
+              <li><strong>Subsequent Q3 Earnings Reality:</strong> Press reports show subsequent Q3 revenue reached ~$109.4B to $110B (up ~16%), with gross margin at ~50.1% (including tariff refunds). However, surging memory costs prompted warnings from Tim Cook, triggering a post-earnings stock selloff of 7% (Biztoc) to nearly 10% (Slashdot).</li>
+              <li><strong>Supply Constraints & Pricing:</strong> As anticipated in Q2, supply constraints escalated across Mac, iPhone, and iPad during the subsequent quarter, and memory price inflation required proactive device pricing adjustments.</li>
+              <li><strong>Macro Backdrop:</strong> The U.S. economy expanded at a sluggish 1.5% pace in Q2 with mortgage rates hitting a 1-year high, presenting a cautious macroeconomic backdrop for premium consumer hardware upgrades.</li>
+            </ul>
+          </div>
+
+          <!-- Section 5 -->
+          <div id="sec-5" class="research-note-section">
+            <h3>5. What to Watch Next Quarter / Confirmation Markers</h3>
+            <p>Key indicators and confirmation markers to track in upcoming quarters:</p>
+            <ul>
+              <li><strong>Mac Supply-Demand Equilibrium:</strong> Monitor whether Mac mini, Mac Studio, and MacBook Neo achieve supply-demand balance after months of constrained lead times.</li>
+              <li><strong>Memory Cost Escalation & Margins:</strong> Track gross margin guidance against management's warnings of escalating memory cost pressure and whether pricing adjustments protect profitability.</li>
+              <li><strong>U.S. Manufacturing Expansion:</strong> Verify progress on the new Houston advanced manufacturing center and TSMC Arizona advanced chip procurement (>100 million chips).</li>
+              <li><strong>Leadership Transition Execution:</strong> Confirm smooth transition of John Ternus as CEO and Tim Cook as Executive Chairman on September 1st, 2026.</li>
+            </ul>
+          </div>
+
+          <!-- Live Stock / AI Section -->
+          <div id="sec-live" class="research-note-section">
+            <h3>Live Market & AI Research Note</h3>
+            <div id="results">
+              <p class="placeholder">Enter your Twelve Data and OpenRouter API keys in the sidebar and click "Fetch Live Price & Generate Note" to generate a real-time AI research note for AAPL.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p>GenAI Finance & Research Hub • Built with light blue, light grey, and peachy dots theme for Equity Analysts.</p>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
