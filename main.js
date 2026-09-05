@@ -961,7 +961,7 @@ function getSectorClass(sector) {
 // Generate Mini SVG Sparkline (70px x 24px)
 function generateSparklineSvg(series, isPositive) {
   if (!series || series.length < 5) {
-    return `<span style="font-size: 0.75rem; color: #6B6F76;">N/A</span>`;
+    return `<span style="font-size: 0.75rem; color: #8B95A5;">N/A</span>`;
   }
 
   const closes = series.map(s => s.close);
@@ -978,7 +978,7 @@ function generateSparklineSvg(series, isPositive) {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
 
-  const strokeColor = isPositive ? '#16705A' : '#A33A3A';
+  const strokeColor = isPositive ? '#4ADE80' : '#F87171';
 
   return `
     <svg class="sparkline-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
@@ -1114,8 +1114,8 @@ function renderStockSvgChart(series, stock) {
     const yVal = minPrice + (priceRange * (i / numGridLines));
     const yPos = padding.top + innerH - (innerH * (i / numGridLines));
     gridSvg += `
-      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#E8E6DF" stroke-dasharray="3,3" />
-      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#6B6F76" font-family="'JetBrains Mono', monospace">$${yVal.toFixed(1)}</text>
+      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#1E2638" stroke-dasharray="3,3" />
+      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">$${yVal.toFixed(1)}</text>
     `;
   }
 
@@ -1125,9 +1125,9 @@ function renderStockSvgChart(series, stock) {
   const lastDate = series[series.length - 1].date;
 
   const dateLabelsSvg = `
-    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#6B6F76" font-family="'JetBrains Mono', monospace">${firstDate}</text>
-    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#6B6F76" font-family="'JetBrains Mono', monospace">${midDate}</text>
-    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#6B6F76" font-family="'JetBrains Mono', monospace">${lastDate}</text>
+    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">${firstDate}</text>
+    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">${midDate}</text>
+    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">${lastDate}</text>
   `;
 
   // Polyline Path Points for Price Series
@@ -1140,7 +1140,7 @@ function renderStockSvgChart(series, stock) {
   const pathStr = points.join(' ');
   const areaPoints = `${padding.left},${padding.top + innerH} ${pathStr} ${padding.left + innerW},${padding.top + innerH}`;
 
-  // 50-Day Simple Moving Average (SMA50) dashed line overlay (Muted Gold #C6A15B)
+  // 50-Day Simple Moving Average (SMA50) dashed line overlay (Deep Amber/Gold #D4A017)
   let smaSvg = '';
   if (series.length >= 50) {
     const smaPoints = [];
@@ -1152,13 +1152,13 @@ function renderStockSvgChart(series, stock) {
       smaPoints.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     if (smaPoints.length > 0) {
-      smaSvg = `<polyline fill="none" stroke="#C6A15B" stroke-width="2.2" stroke-dasharray="4,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
+      smaSvg = `<polyline fill="none" stroke="#D4A017" stroke-width="2.2" stroke-dasharray="4,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
     }
   }
 
   const isUp = series[series.length - 1].close >= series[0].close;
-  const primaryColor = isUp ? '#16705A' : '#A33A3A';
-  const fillColor = isUp ? 'rgba(22, 112, 90, 0.08)' : 'rgba(163, 58, 58, 0.08)';
+  const primaryColor = isUp ? '#4ADE80' : '#F87171';
+  const fillColor = isUp ? 'rgba(74, 222, 128, 0.08)' : 'rgba(248, 113, 113, 0.08)';
 
   // Range info header update
   const rangeInfo = document.getElementById('chart-range-info');
@@ -1721,8 +1721,8 @@ async function handleGenerateAiResearchNote() {
 
   outputArea.innerHTML = `
     <div style="padding: 2rem; text-align: center;">
-      <div style="font-weight: 700; color: #0284c7; margin-bottom: 0.5rem;">Synthesizing Institutional Quant Equity Note...</div>
-      <div style="font-size: 0.85rem; color: #64748b;">Processing 10-holding factor exposures, sector weights, and hyperscaler CapEx metrics.</div>
+      <div style="font-weight: 700; color: #D4A017; margin-bottom: 0.5rem; font-family: var(--font-sans);">Synthesizing Institutional Quant Equity Note...</div>
+      <div style="font-size: 0.85rem; color: #8B95A5;">Processing 10-holding factor exposures, sector weights, and hyperscaler CapEx metrics.</div>
     </div>
   `;
 
@@ -1770,9 +1770,9 @@ async function handleGenerateAiResearchNote() {
 
   } catch (err) {
     outputArea.innerHTML = `
-      <div class="error" style="padding: 1rem; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 8px; margin-bottom: 1rem;">
-        <strong>OpenRouter Notice:</strong> ${err.message}
-        <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem;">Displaying pre-compiled systematic quant note below:</p>
+      <div class="error" style="padding: 0.85rem 1rem; background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 6px; margin-bottom: 1rem; color: #F87171;">
+        <strong style="color: #F87171;">OpenRouter Notice:</strong> ${err.message}
+        <p style="font-size: 0.825rem; color: #8B95A5; margin: 0.35rem 0 0;">Displaying pre-compiled systematic quant note below:</p>
       </div>
       ${getCompiledInstitutionalNote(appState.aiPromptMode, appState.activeTicker, customPrompt)}
     `;

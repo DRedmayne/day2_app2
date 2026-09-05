@@ -1,61 +1,68 @@
 /* ==========================================================================
-   Financial Quant Portfolio Dashboard — Institutional Theme
-   Primary / Header / Nav: Deep Navy #0B132B
-   Page Background: Warm Off-White #F7F5F0
-   Panel / Card Background: White #FFFFFF / Tinted Off-White #FBFAF7
-   Border: Muted Navy-Grey #D8D6CE
-   Accent (Active tab, primary button, active states, focus): Muted Gold #C6A15B
-   Positive (gains, momentum, upward): Deep Emerald #16705A
-   Negative (losses, declines, downward): Burgundy #A33A3A
-   Body Text: Charcoal #20242A • Muted/Secondary: #6B6F76
-   Typography: JetBrains Mono for All Numbers • Dense Financial Data Layout
+   Financial Quant Portfolio Dashboard — Trading Terminal Theme
+   Base Background: Near-Black #0B0E14
+   Panel / Container: Dark Slate #151922
+   Elevated / Hover: #1A202C / #1C2330
+   Header & Dense Dark Bands: #0E121A
+   Sidebar API Panel (Secondary): #11151F with low-contrast borders #1A2130
+   Borders: Thin 1px Muted Slate #232B3C (Subtle inner: #19202E)
+   Single Accent: Deep Amber / Financial Gold #D4A017 (Used sparingly)
+   Signals: Muted Phosphor Green #4ADE80 • Muted Red #F87171
+   Numbers: JetBrains Mono / Roboto Mono Monospaced Font Everywhere
+   Density: Tight Data Padding • Sticky Ticker • Horizontal Scroll Container
    ========================================================================== */
 
 :root {
-  /* Exact Specified Palette */
-  --color-navy: #0B132B;            /* Deep Navy for header & nav */
-  --color-page-bg: #F7F5F0;         /* Warm Off-White page background */
-  --color-card-bg: #FFFFFF;         /* White panel/card background */
-  --color-card-tint: #FBFAF7;       /* Slightly tinted off-white card background */
-  --color-card-elevated: #F2EFE8;   /* Elevated card / hover state */
-  
-  /* Borders */
-  --color-border: #D8D6CE;          /* Muted navy-grey 1px border */
-  --color-border-subtle: #E8E6DF;   /* Inner divider border */
-  --color-border-navy: #1E294A;     /* Navy table header divider */
+  /* Terminal Dark Theme Palette */
+  --color-page-bg: #0B0E14;         /* Near-black base background */
+  --color-panel-bg: #151922;        /* Dark slate panel background */
+  --color-panel-tint: #131720;      /* Slightly darker container */
+  --color-panel-elevated: #1A202C;  /* Elevated card / hover state */
+  --color-panel-darker: #0E121A;    /* Table headers, app header */
+  --color-sidebar-bg: #10141D;      /* Visually secondary sidebar setup panel */
 
-  /* Single Accent: Muted Gold */
-  --color-gold: #C6A15B;            /* Muted Gold accent */
-  --color-gold-hover: #D4B06A;      /* Lighter gold hover */
-  --color-gold-active: #B5914B;     /* Pressed gold */
-  --color-gold-dim: rgba(198, 161, 91, 0.12);
-  --color-gold-border: rgba(198, 161, 91, 0.45);
-  --color-gold-text: #8F6D26;       /* High-contrast gold-brown text on light bg */
+  /* Borders: Muted slate 1px */
+  --color-border: #232B3C;          /* Muted slate 1px border */
+  --color-border-subtle: #19202E;   /* Inner divider border */
+  --color-border-muted: #161D2A;    /* Secondary low-contrast border */
+  --color-border-focus: #D4A017;    /* Active gold focus border */
 
-  /* Financial Signal Colors */
-  --color-emerald: #16705A;         /* Deep Emerald for positive values */
-  --color-emerald-dim: rgba(22, 112, 90, 0.08);
-  --color-emerald-border: rgba(22, 112, 90, 0.40);
+  /* Single Accent: Deep Amber / Gold #D4A017 */
+  --color-gold: #D4A017;            /* Deep financial gold */
+  --color-gold-hover: #E5B22D;      /* Lighter gold hover */
+  --color-gold-active: #BF8F12;     /* Pressed gold */
+  --color-gold-dim: rgba(212, 160, 23, 0.08);
+  --color-gold-border: rgba(212, 160, 23, 0.40);
+  --color-gold-text: #E5B22D;       /* High-contrast amber text */
 
-  --color-burgundy: #A33A3A;        /* Burgundy for negative values */
-  --color-burgundy-dim: rgba(163, 58, 58, 0.08);
-  --color-burgundy-border: rgba(163, 58, 58, 0.40);
+  /* Terminal Financial Signals */
+  --color-green: #4ADE80;           /* Muted green for positive values */
+  --color-green-dim: rgba(74, 222, 128, 0.08);
+  --color-green-border: rgba(74, 222, 128, 0.38);
+
+  --color-red: #F87171;             /* Muted red for negative values */
+  --color-red-dim: rgba(248, 113, 113, 0.08);
+  --color-red-border: rgba(248, 113, 113, 0.38);
+
+  /* Factor Bar Colors (Restrained Terminal Tones) */
+  --color-navy: #38BDF8;            /* Cyan-blue for semiconductor exposure */
+  --color-emerald: #34D399;         /* Mint-emerald for cloud/enterprise */
+  --color-burgundy: #C084FC;        /* Lilac-purple for digital media */
 
   /* Typography Colors */
-  --text-main: #20242A;             /* Charcoal body text */
-  --text-secondary: #6B6F76;        /* Lighter tint of Charcoal for labels & hints */
-  --text-muted: #848890;            /* Captions and low-contrast labels */
-  --text-dim: #9C9FA6;              /* Subtle placeholder text */
-  --text-on-navy: #F7F5F0;          /* Warm off-white on Deep Navy */
-  --text-on-navy-muted: #A3ABB8;    /* Muted secondary text on Deep Navy */
+  --text-main: #E2E8F0;             /* Crisp high-contrast off-white body text */
+  --text-secondary: #8B95A5;        /* Muted grey for labels, column headers, hints */
+  --text-muted: #647085;            /* Lower contrast captions */
+  --text-dim: #454E5E;              /* Placeholders and subtle markers */
+  --text-on-dark: #FFFFFF;
 
-  /* Table Specific */
-  --table-th-bg: #0B132B;           /* Deep Navy header background */
-  --table-th-text: #F7F5F0;         /* Off-white uppercase text */
-  --row-bg: #FFFFFF;                /* White table rows */
-  --row-alt-bg: #FBFAF7;            /* Subtle alternating table rows */
-  --row-hover-bg: #F2EFE8;          /* Light warm hover state */
-  --row-selected-bg: #ECE7DC;       /* Selected row background */
+  /* Table Specific (Dark Trading Terminal) */
+  --table-th-bg: #0E121A;           /* Darker row background for table header */
+  --table-th-text: #8B95A5;         /* Muted grey uppercase text */
+  --row-bg: #151922;                /* Dark panel row background */
+  --row-alt-bg: #121620;            /* Alternate row background */
+  --row-hover-bg: #1A212E;          /* Subtle hover row */
+  --row-selected-bg: #1F293A;       /* Selected row */
 
   /* Fonts */
   --font-mono: 'JetBrains Mono', 'Roboto Mono', 'SF Mono', Menlo, Consolas, monospace;
@@ -74,7 +81,7 @@
 
 html {
   background-color: var(--color-page-bg);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
@@ -89,7 +96,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* All Numeric Values in Monospace Font */
+/* All Numeric Values in Monospace Font (Terminal Standard) */
 .font-mono,
 .stat-value,
 .current-price,
@@ -103,6 +110,8 @@ body {
 .text-gold,
 .text-amber,
 .quant-score-num,
+.chart-range-label,
+.sync-status-text,
 .quant-table td:nth-child(1),
 .quant-table td:nth-child(4),
 .quant-table td:nth-child(5),
@@ -121,17 +130,17 @@ body {
 }
 
 /* ==========================================================================
-   Header / Hero Band: Deep Navy #0B132B Background, Off-White Text
+   Header / Top Band: Dark Terminal Slate #0E121A with 1px Muted Slate Border
    ========================================================================== */
 .app-header {
-  background: var(--color-navy);
-  border-bottom: 1px solid var(--color-border-navy);
-  padding: 1.25rem 1.5rem;
-  color: var(--text-on-navy);
+  background: var(--color-panel-darker);
+  border-bottom: 1px solid var(--color-border);
+  padding: 1.15rem 1.5rem;
+  color: var(--text-main);
 }
 
 .header-container {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -154,77 +163,42 @@ body {
 
 .app-header h1 {
   margin: 0 0 0.25rem;
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: #FFFFFF;
 }
 
 .subtitle {
   margin: 0;
-  font-size: 0.785rem;
-  color: var(--text-on-navy-muted);
+  font-size: 0.775rem;
+  color: var(--text-secondary);
   font-family: var(--font-mono);
 }
 
-/* Badges inside Header (Ghost style on Deep Navy) */
-.app-header .badge-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: rgba(255, 255, 255, 0.08);
-  color: #E2E6EE;
-  padding: 0.15rem 0.55rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  white-space: nowrap;
-}
-
-.app-header .badge-neutral {
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #D1D7E3;
-}
-
-.app-header .badge-live {
-  border-color: rgba(78, 186, 154, 0.60);
-  color: #4EBA9A;
-  background: rgba(78, 186, 154, 0.14);
-}
-
-.app-header .badge-gold,
-.app-header .badge-amber,
-.app-header .badge-peach {
-  border-color: rgba(198, 161, 91, 0.50);
-  color: #E5C384;
-  background: rgba(198, 161, 91, 0.12);
-}
-
-/* Header Stat Cards on Deep Navy */
+/* Header Stat Cards */
 .header-metrics {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
 .header-stat-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 0.85rem;
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.8rem;
   min-width: 130px;
   display: flex;
   flex-direction: column;
 }
 
 .app-header .stat-label {
-  font-size: 0.65rem;
+  font-size: 0.625rem;
   font-weight: 600;
   text-transform: uppercase;
-  color: var(--text-on-navy-muted);
-  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  letter-spacing: 0.07em;
 }
 
 .app-header .stat-value {
@@ -235,29 +209,30 @@ body {
 }
 
 .app-header .stat-value.text-positive {
-  color: #4EBA9A; /* High visibility emerald on deep navy */
+  color: var(--color-green);
 }
 
 .app-header .stat-value.text-gold,
 .app-header .stat-value.text-amber {
-  color: #E5C384; /* High visibility gold on deep navy */
+  color: var(--color-gold-text);
 }
 
 .app-header .stat-sub {
-  font-size: 0.68rem;
-  color: var(--text-on-navy-muted);
+  font-size: 0.675rem;
+  color: var(--text-muted);
 }
 
 /* ==========================================================================
-   Badges in Body / Panels (Clean outline with transparent/off-white fill)
+   Badges: Thin 1px Border Outline Style (No Solid Heavy Fills)
+   Accent/Status color only in text and border
    ========================================================================== */
 .badge-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--color-card-tint);
+  background: transparent;
   color: var(--text-secondary);
-  padding: 0.15rem 0.55rem;
+  padding: 0.14rem 0.52rem;
   border-radius: var(--radius-sm);
   font-size: 0.7rem;
   font-weight: 600;
@@ -269,19 +244,19 @@ body {
 .badge-neutral {
   border-color: var(--color-border);
   color: var(--text-secondary);
-  background: var(--color-card-tint);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .badge-live {
-  border-color: var(--color-emerald-border);
-  color: var(--color-emerald);
-  background: var(--color-emerald-dim);
+  border-color: var(--color-green-border);
+  color: var(--color-green);
+  background: var(--color-green-dim);
 }
 
 .badge-danger {
-  border-color: var(--color-burgundy-border);
-  color: var(--color-burgundy);
-  background: var(--color-burgundy-dim);
+  border-color: var(--color-red-border);
+  color: var(--color-red);
+  background: var(--color-red-dim);
 }
 
 .badge-gold,
@@ -292,14 +267,27 @@ body {
   background: var(--color-gold-dim);
 }
 
+/* Signal Badge Outline in Table */
+.signal-badge {
+  font-size: 0.72rem;
+  padding: 0.14rem 0.52rem;
+  font-weight: 700;
+  cursor: help;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.02em;
+}
+
 /* Layout Grid */
 .app-main {
-  max-width: 1400px;
-  margin: 1.25rem auto;
+  max-width: 1440px;
+  margin: 1.15rem auto;
   padding: 0 1.25rem;
   display: grid;
-  grid-template-columns: 310px 1fr;
-  gap: 1.25rem;
+  grid-template-columns: 300px 1fr;
+  gap: 1.15rem;
   align-items: start;
 }
 
@@ -312,27 +300,25 @@ body {
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.15rem;
 }
 
 .content-area {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.15rem;
   min-width: 0;
 }
 
 /* ==========================================================================
-   Panel / Card Containers: White #FFFFFF / Off-White #FBFAF7
-   Thin 1px border in Muted Navy-Grey #D8D6CE
+   Panel / Container: Dark Slate #151922 with Thin 1px Muted Slate Border
    ========================================================================== */
 .panel {
-  background: var(--color-card-bg);
+  background: var(--color-panel-bg);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 1.15rem;
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
   position: relative;
-  box-shadow: 0 1px 3px rgba(11, 19, 43, 0.04);
 }
 
 .panel-header {
@@ -340,16 +326,16 @@ body {
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid var(--color-border-subtle);
-  padding-bottom: 0.55rem;
+  padding-bottom: 0.5rem;
   margin-bottom: 0.85rem;
 }
 
 .panel-header h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.925rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .panel-header-action {
@@ -363,10 +349,10 @@ body {
 
 .panel-header-action h3 {
   margin: 0 0 0.2rem;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .panel-subtitle {
@@ -375,45 +361,59 @@ body {
   color: var(--text-secondary);
 }
 
-/* Sidebar Setup Panel (Slightly Tinted Off-White #FBFAF7) */
+/* ==========================================================================
+   Sidebar API Key Setup Panel: Visually Secondary
+   Smaller text, lower-contrast borders #1A2130, darker background #10141D
+   ========================================================================== */
 .panel-secondary {
-  background: var(--color-card-tint);
-  border-color: var(--color-border);
+  background: var(--color-sidebar-bg);
+  border-color: var(--color-border-muted);
+  padding: 0.95rem;
 }
 
 .panel-secondary .panel-header {
-  border-bottom-color: var(--color-border);
+  border-bottom-color: var(--color-border-muted);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.7rem;
 }
 
 .panel-secondary .panel-header h3 {
-  font-size: 0.85rem;
-  color: var(--color-navy);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
 .panel-secondary label {
-  font-size: 0.675rem;
-  color: var(--text-secondary);
+  font-size: 0.65rem;
+  color: #6E798E;
+  letter-spacing: 0.05em;
 }
 
 .panel-secondary input {
-  background: #FFFFFF;
-  border-color: var(--color-border);
-  font-size: 0.8rem;
-  padding: 0.45rem 0.65rem;
+  background: #0B0E14;
+  border-color: #1A2130;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.55rem;
   color: var(--text-main);
+  border-radius: var(--radius-sm);
+}
+
+.panel-secondary input:focus {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 2px var(--color-gold-dim);
 }
 
 .panel-secondary .field-hint {
-  font-size: 0.68rem;
-  color: var(--text-secondary);
+  font-size: 0.65rem;
+  color: #586375;
 }
 
 /* Forms & Inputs */
 form {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .form-group {
@@ -423,19 +423,19 @@ form {
 }
 
 label {
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 input, select {
-  padding: 0.5rem 0.7rem;
+  padding: 0.45rem 0.65rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  font-size: 0.825rem;
-  background: #FFFFFF;
+  font-size: 0.8125rem;
+  background: #0B0E14;
   color: var(--text-main);
   transition: border-color 0.15s, box-shadow 0.15s;
   width: 100%;
@@ -454,16 +454,17 @@ input::placeholder {
 
 .select-input {
   width: auto;
-  min-width: 170px;
+  min-width: 160px;
   cursor: pointer;
-  background-color: #FFFFFF;
+  background-color: #0E121A;
   border-color: var(--color-border);
+  color: var(--text-main);
 }
 
 .field-hint {
   margin: 0;
-  font-size: 0.7rem;
-  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
 }
 
 .field-hint a {
@@ -477,12 +478,14 @@ input::placeholder {
 }
 
 /* ==========================================================================
-   Buttons: Primary in Muted Gold #C6A15B with Navy Text, Secondary outlined
+   Buttons:
+   Primary: Deep Amber/Gold #D4A017 with Dark #0B0E14 Text (Used sparingly)
+   Secondary: Outlined in Muted Slate on Dark Panel
    ========================================================================== */
 button {
-  padding: 0.5rem 0.85rem;
+  padding: 0.45rem 0.8rem;
   border-radius: var(--radius-sm);
-  font-size: 0.825rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -490,25 +493,23 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   font-family: inherit;
 }
 
-/* Primary Action: Muted Gold #C6A15B with Deep Navy #0B132B text */
+/* Primary Action: Deep Financial Gold #D4A017 with Near-Black text */
 .primary-btn,
 .btn-load-portfolio {
   background: var(--color-gold);
-  color: var(--color-navy);
+  color: #0B0E14;
   font-weight: 700;
-  border: 1px solid #B5914B;
-  box-shadow: 0 1px 3px rgba(198, 161, 91, 0.25);
+  border: 1px solid #BF8F12;
 }
 
 .primary-btn:hover,
 .btn-load-portfolio:hover {
   background: var(--color-gold-hover);
-  color: var(--color-navy);
-  box-shadow: 0 3px 8px rgba(198, 161, 91, 0.35);
+  color: #0B0E14;
   transform: translateY(-1px);
 }
 
@@ -518,44 +519,45 @@ button {
   transform: translateY(0);
 }
 
-/* Secondary Action: Outlined in Navy #0B132B on Off-White #FBFAF7 */
+/* Secondary Action: Muted Slate Outline on Dark Panel */
 .secondary-btn {
-  background: var(--color-card-tint);
-  color: var(--color-navy);
-  border: 1px solid var(--color-navy);
+  background: #11151F;
+  color: var(--text-main);
+  border: 1px solid var(--color-border);
   font-weight: 600;
 }
 
 .secondary-btn:hover {
-  background: var(--color-navy);
-  color: var(--text-on-navy);
+  background: #1C2332;
+  border-color: #384560;
+  color: #FFFFFF;
 }
 
 .btn-sm {
-  padding: 0.25rem 0.55rem;
-  font-size: 0.75rem;
+  padding: 0.22rem 0.5rem;
+  font-size: 0.725rem;
   width: auto;
 }
 
 /* ==========================================================================
    Navigation Tabs:
-   Inactive: Off-White with Charcoal text and thin border
-   Active: White/Off-White with Muted Gold accent (#C6A15B) & Navy text
+   Inactive: Dark band with muted slate border and grey text
+   Active: Deep Amber/Gold #D4A017 top accent border with pure white text
    ========================================================================== */
 .nav-tabs {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.25rem;
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 0;
   flex-wrap: wrap;
 }
 
 .tab-btn {
-  background: var(--color-card-tint);
-  color: var(--text-main);
+  background: var(--color-panel-darker);
+  color: var(--text-secondary);
   border: 1px solid var(--color-border);
   border-bottom: none;
-  padding: 0.48rem 1rem;
+  padding: 0.45rem 0.95rem;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   font-weight: 600;
   font-size: 0.8rem;
@@ -566,16 +568,17 @@ button {
 }
 
 .tab-btn:hover:not(.active) {
-  background: var(--color-card-elevated);
-  color: var(--color-navy);
+  background: var(--color-panel-bg);
+  color: var(--text-main);
+  border-color: #2E3A52;
 }
 
 .tab-btn.active {
-  background: var(--color-card-bg);
-  color: var(--color-navy);
+  background: var(--color-panel-bg);
+  color: #FFFFFF;
   border-color: var(--color-border);
-  border-top: 3px solid var(--color-gold);
-  border-bottom: 1px solid var(--color-card-bg);
+  border-top: 2px solid var(--color-gold);
+  border-bottom: 1px solid var(--color-panel-bg);
   font-weight: 700;
 }
 
@@ -594,15 +597,17 @@ button {
 }
 
 /* ==========================================================================
-   TABLE:
-   - Header Row: Deep Navy #0B132B background with Off-White #F7F5F0 uppercase text
-   - Data Rows: White / Off-white with subtle dividers #E8E6DF
-   - Sticky Ticker Column: Solid matching background so text never bleeds through
-   - Container with overflow-x: auto & right edge gradient hint
-   - Monospaced numbers
+   TABLE LAYOUT & STYLING:
+   - Wrapped in container with overflow-x: auto
+   - Sticky TICKER column (left: 0) with solid background so no bleed-through
+   - Min-width on table to prevent cell compression
+   - Subtle scroll shadow / gradient on right edge
+   - Reduced row padding for high financial data density
+   - Table header row: uppercase, letter-spacing, smaller font, muted grey
+   - JetBrains Mono numbers everywhere
    ========================================================================== */
 
-/* Outer scroll container relative wrapper */
+/* Outer scroll container with position relative for shadow hint */
 .table-scroll-container {
   position: relative;
   width: 100%;
@@ -618,12 +623,12 @@ button {
   bottom: 0;
   width: 36px;
   pointer-events: none;
-  background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(216, 214, 206, 0.75) 100%);
+  background: linear-gradient(to right, rgba(21, 25, 34, 0) 0%, rgba(21, 25, 34, 0.95) 100%);
   border-top-right-radius: var(--radius-md);
   border-bottom-right-radius: var(--radius-md);
   opacity: 1;
   transition: opacity 0.2s ease;
-  z-index: 5;
+  z-index: 6;
 }
 
 .table-scroll-container.scrolled-end::after {
@@ -638,35 +643,25 @@ button {
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-card-bg);
+  background: var(--color-panel-bg);
 }
 
 /* Base Financial Quant Table */
 .quant-table {
   width: 100%;
-  min-width: 1180px;
+  min-width: 1200px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.8125rem;
   text-align: left;
 }
 
-.signal-badge {
-  font-size: 0.72rem;
-  padding: 0.15rem 0.55rem;
-  font-weight: 700;
-  cursor: help;
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
 #rebalance-table,
 .rebalance-table-wrap .quant-table {
-  min-width: 760px;
+  min-width: 780px;
 }
 
-/* Table Header Row: Deep Navy #0B132B with Off-White uppercase text */
+/* Table Header Row: Uppercase, letter-spacing, smaller font, muted grey on darker row */
 .quant-table thead tr {
   background: var(--table-th-bg);
 }
@@ -674,18 +669,18 @@ button {
 .quant-table th {
   background: var(--table-th-bg);
   color: var(--table-th-text);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  padding: 0.5rem 0.65rem;
-  border-bottom: 1px solid var(--color-border-navy);
+  padding: 0.42rem 0.55rem;
+  border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }
 
-/* Table Body Cells */
+/* Table Body Cells: Dense financial row padding */
 .quant-table td {
-  padding: 0.44rem 0.65rem;
+  padding: 0.38rem 0.55rem;
   border-bottom: 1px solid var(--color-border-subtle);
   vertical-align: middle;
   white-space: nowrap;
@@ -710,7 +705,9 @@ button {
   background: var(--row-selected-bg);
 }
 
-/* Sticky TICKER Column (left: 0 with SOLID background) */
+/* ==========================================================================
+   Sticky TICKER Column (left: 0 with SOLID background so no bleed-through)
+   ========================================================================== */
 .quant-table th:first-child,
 .quant-table td:first-child {
   position: sticky;
@@ -719,17 +716,16 @@ button {
 }
 
 .quant-table th:first-child {
-  z-index: 4;
+  z-index: 5;
   background: var(--table-th-bg);
   color: var(--table-th-text);
-  box-shadow: 2px 0 6px -1px rgba(11, 19, 43, 0.18);
-  border-right-color: var(--color-border-navy);
+  box-shadow: 3px 0 6px -1px rgba(0, 0, 0, 0.45);
 }
 
 .quant-table td:first-child {
-  z-index: 3;
-  background: #FFFFFF;
-  box-shadow: 2px 0 6px -1px rgba(11, 19, 43, 0.08);
+  z-index: 4;
+  background: var(--row-bg);
+  box-shadow: 3px 0 6px -1px rgba(0, 0, 0, 0.35);
 }
 
 .quant-table tbody tr:nth-child(even) td:first-child {
@@ -749,7 +745,7 @@ button {
 .ticker-cell-sym {
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--color-navy);
+  color: #FFFFFF;
   letter-spacing: 0.04em;
 }
 
@@ -776,13 +772,13 @@ button {
 }
 
 .table-filter-group label {
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   white-space: nowrap;
 }
 
 /* ==========================================================================
-   Sector Tags: Outline Style with Thin 1px Border & Matching Text
-   Transparent / Off-White Fill — No Solid Saturated Fills
+   Sector Tags: Outline Style with Thin 1px Border & Muted Text
+   Transparent dark fill — No heavy saturated fills
    ========================================================================== */
 .sector-tag {
   display: inline-block;
@@ -792,15 +788,15 @@ button {
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  background: var(--color-card-tint);
+  background: transparent;
   border: 1px solid var(--color-border);
   color: var(--text-secondary);
 }
 
 .sector-semiconductors {
-  color: var(--color-navy);
-  border-color: rgba(11, 19, 43, 0.35);
-  background: rgba(11, 19, 43, 0.04);
+  color: #93C5FD;
+  border-color: rgba(147, 197, 253, 0.35);
+  background: rgba(147, 197, 253, 0.05);
 }
 
 .sector-softwarecloud {
@@ -810,21 +806,21 @@ button {
 }
 
 .sector-internetcloud {
-  color: var(--color-emerald);
-  border-color: var(--color-emerald-border);
-  background: var(--color-emerald-dim);
+  color: var(--color-green);
+  border-color: var(--color-green-border);
+  background: var(--color-green-dim);
 }
 
 .sector-digitalmedia {
-  color: var(--color-burgundy);
-  border-color: var(--color-burgundy-border);
-  background: var(--color-burgundy-dim);
+  color: #C084FC;
+  border-color: rgba(192, 132, 252, 0.35);
+  background: rgba(192, 132, 252, 0.05);
 }
 
 .sector-enterpriseaisoftware {
-  color: var(--color-emerald);
-  border-color: var(--color-emerald-border);
-  background: var(--color-emerald-dim);
+  color: var(--color-green);
+  border-color: var(--color-green-border);
+  background: var(--color-green-dim);
 }
 
 /* Quant Score Progress Cell */
@@ -843,7 +839,7 @@ button {
 .quant-score-track {
   width: 36px;
   height: 4px;
-  background: var(--color-border);
+  background: #1E2638;
   border-radius: 99px;
   overflow: hidden;
 }
@@ -859,13 +855,13 @@ button {
   display: block;
 }
 
-/* Financial Signals / Status Colors */
+/* Terminal Restrained Signals: Muted Green #4ADE80 & Muted Red #F87171 */
 .text-positive {
-  color: var(--color-emerald) !important;
+  color: var(--color-green) !important;
 }
 
 .text-negative {
-  color: var(--color-burgundy) !important;
+  color: var(--color-red) !important;
 }
 
 .text-gold,
@@ -873,10 +869,10 @@ button {
   color: var(--color-gold-text) !important;
 }
 
-/* Skeleton Loading Shimmer in Light Warm Palette */
+/* Skeleton Loading Shimmer in Dark Palette */
 .skeleton-box {
   display: inline-block;
-  background: linear-gradient(90deg, #EFECE5 25%, #DFDCD4 50%, #EFECE5 75%);
+  background: linear-gradient(90deg, #181F2C 25%, #232D40 50%, #181F2C 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
   border-radius: var(--radius-sm);
@@ -904,7 +900,7 @@ button {
 }
 
 .row-loading {
-  opacity: 0.75;
+  opacity: 0.7;
 }
 
 .row-updated {
@@ -917,7 +913,7 @@ button {
 }
 
 /* ==========================================================================
-   Constituent Deep-Dive Inspector (Tab 2)
+   Tab 2: Constituent Deep-Dive Inspector
    ========================================================================== */
 .inspector-header {
   display: flex;
@@ -941,9 +937,9 @@ button {
 
 .inspector-header h2 {
   margin: 0 0 0.2rem;
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .stock-price-block {
@@ -962,20 +958,20 @@ button {
 }
 
 .constituent-picker-wrap label {
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   white-space: nowrap;
 }
 
 .constituent-picker-wrap select {
-  padding: 0.3rem 0.5rem;
+  padding: 0.28rem 0.5rem;
   font-size: 0.785rem;
   font-weight: 600;
 }
 
 .current-price {
-  font-size: 1.85rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  color: var(--color-navy);
+  color: #FFFFFF;
   line-height: 1.1;
 }
 
@@ -986,7 +982,7 @@ button {
 
 /* Chart Container */
 .chart-container {
-  background: var(--color-card-tint);
+  background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 0.85rem 1rem;
@@ -1004,7 +1000,7 @@ button {
   margin: 0;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .chart-range-label {
@@ -1023,15 +1019,15 @@ button {
 .quant-metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 0.75rem;
+  gap: 0.65rem;
   margin-bottom: 1.15rem;
 }
 
 .metric-box {
-  background: var(--color-card-tint);
+  background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 0.75rem 0.65rem;
+  padding: 0.7rem 0.65rem;
   text-align: center;
 }
 
@@ -1043,11 +1039,11 @@ button {
 }
 
 .metric-desc {
-  font-size: 0.65rem;
+  font-size: 0.625rem;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   margin-top: 0.2rem;
   display: block;
 }
@@ -1066,7 +1062,7 @@ button {
 }
 
 .thesis-card {
-  background: var(--color-card-tint);
+  background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 0.95rem;
@@ -1076,7 +1072,7 @@ button {
   margin: 0 0 0.4rem;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .thesis-card p {
@@ -1087,26 +1083,26 @@ button {
 }
 
 .thesis-risk {
-  background: rgba(163, 58, 58, 0.03);
-  border-color: rgba(163, 58, 58, 0.25);
+  background: rgba(248, 113, 113, 0.03);
+  border-color: rgba(248, 113, 113, 0.25);
 }
 
 .thesis-risk h4 {
-  color: var(--color-burgundy);
+  color: var(--color-red);
 }
 
 /* ==========================================================================
-   AI Quant Research Note (Tab 3)
+   Tab 3: AI Quant Research Note
    ========================================================================== */
 .ai-controls-box {
-  background: var(--color-card-tint);
+  background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 0.95rem;
+  padding: 0.9rem;
   margin-bottom: 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .ai-prompt-presets {
@@ -1117,18 +1113,18 @@ button {
 }
 
 .preset-label {
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .prompt-pill {
-  background: #FFFFFF;
+  background: #0E121A;
   border: 1px solid var(--color-border);
-  color: var(--text-main);
-  padding: 0.25rem 0.65rem;
+  color: var(--text-secondary);
+  padding: 0.22rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.725rem;
   font-weight: 600;
@@ -1139,13 +1135,13 @@ button {
 
 .prompt-pill:hover {
   border-color: var(--color-gold);
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .prompt-pill.active {
   background: var(--color-gold-dim);
   border-color: var(--color-gold);
-  color: var(--color-navy);
+  color: var(--color-gold-text);
   font-weight: 700;
 }
 
@@ -1170,7 +1166,7 @@ button {
 }
 
 .ai-output-container {
-  background: var(--color-card-tint);
+  background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1.25rem;
@@ -1180,7 +1176,7 @@ button {
 }
 
 .ai-output-container h3 {
-  color: var(--color-navy);
+  color: #FFFFFF;
   margin: 0.9rem 0 0.4rem;
   font-size: 1.05rem;
   border-bottom: 1px solid var(--color-border);
@@ -1215,12 +1211,12 @@ button {
 }
 
 /* ==========================================================================
-   Rebalance & Factors (Tab 4)
+   Tab 4: Rebalance & Factors
    ========================================================================== */
 .rebalance-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
+  gap: 1.15rem;
   align-items: start;
 }
 
@@ -1231,7 +1227,7 @@ button {
 }
 
 .factor-summary-panel {
-  background: var(--color-card-tint);
+  background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1rem;
@@ -1241,7 +1237,7 @@ button {
   margin: 0 0 0.85rem;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .factor-bar-group {
@@ -1260,7 +1256,7 @@ button {
 
 .progress-track {
   height: 6px;
-  background: var(--color-border);
+  background: #1E2638;
   border-radius: 9999px;
   overflow: hidden;
 }
@@ -1271,7 +1267,7 @@ button {
 }
 
 .quote-box {
-  background: #FFFFFF;
+  background: #0E121A;
   border: 1px solid var(--color-border);
   border-left: 3px solid var(--color-gold);
   padding: 0.75rem 0.85rem;
@@ -1290,7 +1286,7 @@ button {
 }
 
 .holding-chip {
-  background: #FFFFFF;
+  background: #0E121A;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 0.35rem 0.55rem;
@@ -1302,7 +1298,7 @@ button {
 
 .chip-ticker {
   font-weight: 700;
-  color: var(--color-navy);
+  color: #FFFFFF;
 }
 
 .chip-weight {
@@ -1320,13 +1316,13 @@ button {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--text-secondary);
+  background: var(--text-muted);
   display: inline-block;
 }
 
 .status-dot.active {
-  background: var(--color-emerald);
-  box-shadow: 0 0 0 2px rgba(22, 112, 90, 0.25);
+  background: var(--color-green);
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
 }
 
 .sync-status-text {
@@ -1339,12 +1335,12 @@ button {
 
 /* Footer */
 .app-footer {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 2.5rem auto 1.5rem;
   padding: 1.25rem 1.25rem 0;
   border-top: 1px solid var(--color-border);
   text-align: center;
-  font-size: 0.775rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
 }
 
@@ -1356,6 +1352,6 @@ button {
 
 .footer-sub {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
