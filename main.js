@@ -669,8 +669,8 @@ function renderBasketTable() {
         <span class="ticker-cell-sym">${stock.ticker}</span>
       </td>
       <td>
-        <div style="font-weight: 700; color: #0f172a;">${stock.name}</div>
-        <div style="font-size: 0.75rem; color: #64748b; max-width: 260px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+        <div class="stock-name-title">${stock.name}</div>
+        <div class="stock-thesis-sub">
           ${stock.thesisHeadline}
         </div>
       </td>
@@ -708,10 +708,10 @@ function renderBasketTable() {
         ${isLoading ? '<div class="skeleton-box skeleton-sparkline"></div>' : sparklineSvg}
       </td>
       <td>
-        <div style="display: flex; align-items: center; gap: 0.4rem;">
-          <span style="font-weight: 800; color: #0284c7;">${stock.quantScore}</span>
-          <div style="width: 40px; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
-            <div style="width: ${stock.quantScore}%; height: 100%; background: #0284c7;"></div>
+        <div class="quant-score-cell">
+          <span class="quant-score-num">${stock.quantScore}</span>
+          <div class="quant-score-track">
+            <div class="quant-score-fill" style="width: ${stock.quantScore}%;"></div>
           </div>
         </div>
       </td>
@@ -777,8 +777,8 @@ function updateBasketRow(ticker, wasJustLoaded) {
       <span class="ticker-cell-sym">${stock.ticker}</span>
     </td>
     <td>
-      <div style="font-weight: 700; color: #0f172a;">${stock.name}</div>
-      <div style="font-size: 0.75rem; color: #64748b; max-width: 260px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+      <div class="stock-name-title">${stock.name}</div>
+      <div class="stock-thesis-sub">
         ${stock.thesisHeadline}
       </div>
     </td>
@@ -816,10 +816,10 @@ function updateBasketRow(ticker, wasJustLoaded) {
       ${isLoading ? '<div class="skeleton-box skeleton-sparkline"></div>' : sparklineSvg}
     </td>
     <td>
-      <div style="display: flex; align-items: center; gap: 0.4rem;">
-        <span style="font-weight: 800; color: #0284c7;">${stock.quantScore}</span>
-        <div style="width: 40px; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
-          <div style="width: ${stock.quantScore}%; height: 100%; background: #0284c7;"></div>
+      <div class="quant-score-cell">
+        <span class="quant-score-num">${stock.quantScore}</span>
+        <div class="quant-score-track">
+          <div class="quant-score-fill" style="width: ${stock.quantScore}%;"></div>
         </div>
       </div>
     </td>
@@ -853,7 +853,7 @@ function getSectorClass(sector) {
 // Generate Mini SVG Sparkline (70px x 24px)
 function generateSparklineSvg(series, isPositive) {
   if (!series || series.length < 5) {
-    return `<span style="font-size: 0.75rem; color: #94a3b8;">N/A</span>`;
+    return `<span style="font-size: 0.75rem; color: #64748b;">N/A</span>`;
   }
 
   const closes = series.map(s => s.close);
@@ -870,7 +870,7 @@ function generateSparklineSvg(series, isPositive) {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
 
-  const strokeColor = isPositive ? '#10b981' : '#ef4444';
+  const strokeColor = isPositive ? '#4ade80' : '#f87171';
 
   return `
     <svg class="sparkline-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
@@ -988,8 +988,8 @@ function renderStockSvgChart(series, stock) {
     const yVal = minPrice + (priceRange * (i / numGridLines));
     const yPos = padding.top + innerH - (innerH * (i / numGridLines));
     gridSvg += `
-      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#64748b">$${yVal.toFixed(1)}</text>
+      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#1e2533" stroke-dasharray="3,3" />
+      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#64748b" font-family="'JetBrains Mono', monospace">$${yVal.toFixed(1)}</text>
     `;
   }
 
@@ -999,9 +999,9 @@ function renderStockSvgChart(series, stock) {
   const lastDate = series[series.length - 1].date;
 
   const dateLabelsSvg = `
-    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#64748b">${firstDate}</text>
-    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#64748b">${midDate}</text>
-    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#64748b">${lastDate}</text>
+    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#64748b" font-family="'JetBrains Mono', monospace">${firstDate}</text>
+    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#64748b" font-family="'JetBrains Mono', monospace">${midDate}</text>
+    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#64748b" font-family="'JetBrains Mono', monospace">${lastDate}</text>
   `;
 
   // Polyline Path Points for Price Series
@@ -1014,7 +1014,7 @@ function renderStockSvgChart(series, stock) {
   const pathStr = points.join(' ');
   const areaPoints = `${padding.left},${padding.top + innerH} ${pathStr} ${padding.left + innerW},${padding.top + innerH}`;
 
-  // 50-Day Simple Moving Average (SMA50) dashed line overlay
+  // 50-Day Simple Moving Average (SMA50) dashed line overlay (Amber/Gold Accent)
   let smaSvg = '';
   if (series.length >= 50) {
     const smaPoints = [];
@@ -1026,13 +1026,13 @@ function renderStockSvgChart(series, stock) {
       smaPoints.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     if (smaPoints.length > 0) {
-      smaSvg = `<polyline fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
+      smaSvg = `<polyline fill="none" stroke="#d4a017" stroke-width="2.2" stroke-dasharray="4,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
     }
   }
 
   const isUp = series[series.length - 1].close >= series[0].close;
-  const primaryColor = isUp ? '#0284c7' : '#ea580c';
-  const fillColor = isUp ? 'rgba(2, 132, 199, 0.12)' : 'rgba(234, 88, 12, 0.12)';
+  const primaryColor = isUp ? '#4ade80' : '#f87171';
+  const fillColor = isUp ? 'rgba(74, 222, 128, 0.08)' : 'rgba(248, 113, 113, 0.08)';
 
   // Range info header update
   const rangeInfo = document.getElementById('chart-range-info');
@@ -1174,6 +1174,26 @@ function setupEventHandlers() {
       renderStockSvgChart(data ? data.series : [], stock);
     }
   });
+
+  // Table horizontal scroll shadow hint listeners
+  const setupScrollHints = (scrollId, containerId) => {
+    const scrollEl = document.getElementById(scrollId);
+    const contEl = document.getElementById(containerId);
+    if (!scrollEl || !contEl) return;
+    const checkScroll = () => {
+      const isEnd = scrollEl.scrollLeft + scrollEl.clientWidth >= scrollEl.scrollWidth - 10;
+      if (isEnd) {
+        contEl.classList.add('scrolled-end');
+      } else {
+        contEl.classList.remove('scrolled-end');
+      }
+    };
+    scrollEl.addEventListener('scroll', checkScroll, { passive: true });
+    window.addEventListener('resize', checkScroll, { passive: true });
+    setTimeout(checkScroll, 100);
+  };
+  setupScrollHints('basket-table-scroll', 'basket-scroll-container');
+  setupScrollHints('rebalance-table-scroll', 'rebalance-scroll-container');
 }
 
 // Batch Sync via Alpha Vantage (if Twelve Data key is not provided)

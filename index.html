@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GenAI Apple Q2 Finance Research Assistant</title>
   <meta name="description" content="Portfolio dashboard for a fixed 10-stock AI-infrastructure quant thesis (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO) with Twelve Data, Alpha Vantage, and OpenRouter integrations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -40,7 +43,7 @@
         </div>
         <div class="header-stat-card">
           <span class="stat-label">Quant Health Score</span>
-          <span class="stat-value text-peach" id="portfolio-quant-score">93 / 100</span>
+          <span class="stat-value text-amber" id="portfolio-quant-score">93 / 100</span>
           <span class="stat-sub">High Quality & Momentum</span>
         </div>
       </div>
@@ -52,7 +55,7 @@
     <!-- Left Column: Controls & API Configuration -->
     <aside class="sidebar">
       <!-- Portfolio Configuration & API Key Panel -->
-      <section class="panel" id="api-panel">
+      <section class="panel panel-secondary" id="api-panel">
         <div class="panel-header">
           <h3>Portfolio API Setup</h3>
           <span class="status-dot active" title="LocalStorage Ready"></span>
@@ -94,7 +97,7 @@
       <section class="panel" id="fixed-holdings-summary">
         <div class="panel-header">
           <h3>Fixed Portfolio Holdings</h3>
-          <span class="badge-pill badge-peach">10 Stocks • 10% Each</span>
+          <span class="badge-pill badge-amber">10 Stocks • 10% Each</span>
         </div>
         <p class="field-hint">Constituents defined as fixed model array; weights default to equal 10.0% pending optimization.</p>
         <div class="holdings-mini-grid">
@@ -144,27 +147,29 @@
           </div>
 
           <!-- Stock Table -->
-          <div class="table-responsive">
-            <table class="quant-table" id="basket-table">
-              <thead>
-                <tr>
-                  <th>Ticker</th>
-                  <th>Name</th>
-                  <th>Sector</th>
-                  <th>Weight %</th>
-                  <th>Live Price</th>
-                  <th>Day Change %</th>
-                  <th>20D Mom</th>
-                  <th>50D SMA</th>
-                  <th>90D Trend</th>
-                  <th>Quant Score</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="basket-table-body">
-                <!-- Populated dynamically by main.js -->
-              </tbody>
-            </table>
+          <div class="table-scroll-container" id="basket-scroll-container">
+            <div class="table-responsive table-scroll-wrapper" id="basket-table-scroll">
+              <table class="quant-table" id="basket-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Name</th>
+                    <th>Sector</th>
+                    <th>Weight %</th>
+                    <th>Live Price</th>
+                    <th>Day Change %</th>
+                    <th>20D Mom</th>
+                    <th>50D SMA</th>
+                    <th>90D Trend</th>
+                    <th>Quant Score</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="basket-table-body">
+                  <!-- Populated dynamically by main.js -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -177,7 +182,7 @@
               <div class="stock-badge-row">
                 <span class="badge-pill" id="insp-ticker">NVDA</span>
                 <span class="badge-pill badge-neutral" id="insp-sector">Semiconductors</span>
-                <span class="badge-pill badge-peach" id="insp-weight">Weight: 10.0%</span>
+                <span class="badge-pill badge-amber" id="insp-weight">Weight: 10.0%</span>
               </div>
               <h2 id="insp-name">NVIDIA Corporation</h2>
               <p class="panel-subtitle" id="insp-thesis-headline">Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 rack scale.</p>
@@ -305,23 +310,25 @@
           </div>
 
           <div class="rebalance-grid">
-            <div class="rebalance-table-wrap">
-              <table class="quant-table">
-                <thead>
-                  <tr>
-                    <th>Ticker</th>
-                    <th>Target %</th>
-                    <th>Sector</th>
-                    <th>20D Mom</th>
-                    <th>50D SMA</th>
-                    <th>Current Weight</th>
-                    <th>Drift</th>
-                  </tr>
-                </thead>
-                <tbody id="rebalance-tbody">
-                  <!-- Generated by main.js -->
-                </tbody>
-              </table>
+            <div class="table-scroll-container" id="rebalance-scroll-container">
+              <div class="table-responsive table-scroll-wrapper rebalance-table-wrap" id="rebalance-table-scroll">
+                <table class="quant-table" id="rebalance-table">
+                  <thead>
+                    <tr>
+                      <th>Ticker</th>
+                      <th>Target %</th>
+                      <th>Sector</th>
+                      <th>20D Mom</th>
+                      <th>50D SMA</th>
+                      <th>Current Weight</th>
+                      <th>Drift</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rebalance-tbody">
+                    <!-- Generated by main.js -->
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             <div class="factor-summary-panel">
