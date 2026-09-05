@@ -1,6 +1,6 @@
 {
   "name": "GenAI Apple Q2 Finance Research Assistant",
-  "description": "An equity research assistant application analyzing Apple's Q2 2026 earnings packet with sentiment, forward-looking statements, and subsequent developments.",
+  "description": "Portfolio dashboard for a 10-stock AI-infrastructure quant thesis with Twelve Data live market tracking and OpenRouter LLM research synthesis.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
