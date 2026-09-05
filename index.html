@@ -130,6 +130,30 @@
 
       <!-- Tab 1: Portfolio Matrix -->
       <section id="tab-basket" class="dashboard-tab active">
+        <!-- Executive Commentary Panel -->
+        <div class="panel executive-commentary-panel" id="executive-commentary-panel">
+          <div class="panel-header-action commentary-header">
+            <div class="commentary-title-group">
+              <h3 id="commentary-title" class="commentary-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                Executive Commentary
+              </h3>
+              <span class="badge-pill badge-gold" id="commentary-model-badge">OpenRouter Claude 3.5</span>
+              <span class="badge-pill badge-neutral" id="commentary-risk-badge">10 Holdings Analyzed</span>
+            </div>
+            <div class="commentary-actions">
+              <span id="commentary-timestamp" class="commentary-timestamp">Synthesizing...</span>
+              <button type="button" id="regenerate-commentary-btn" class="secondary-btn btn-sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                Regenerate
+              </button>
+            </div>
+          </div>
+          <div id="executive-commentary-content" class="executive-commentary-content">
+            <div class="skeleton-box" style="width: 100%; height: 52px; border-radius: 4px;"></div>
+          </div>
+        </div>
+
         <div class="panel">
           <div class="panel-header-action">
             <div>

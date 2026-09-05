@@ -206,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateHeaderMetrics();
   inspectStock(appState.activeTicker);
   setupEventHandlers();
+  getResearchNote();
 
   // On page load (not just button click), if Twelve Data key is saved in localStorage,
   // automatically fetch the latest price and day-change % for all 10 tickers
@@ -321,6 +322,7 @@ async function handleLoadPortfolioDashboard() {
       renderBasketTable();
       inspectStock(appState.activeTicker);
       updateHeaderMetrics();
+      getResearchNote();
       showSyncStatus('Portfolio Loaded! Baseline quant models active for all 10 holdings (Add Twelve Data key for live quotes).', false);
     }
   } catch (err) {
@@ -1251,6 +1253,14 @@ function setupEventHandlers() {
     loadBtn.addEventListener('click', handleLoadPortfolioDashboard);
   }
 
+  // Regenerate Executive Commentary Button
+  const regenCommentaryBtn = document.getElementById('regenerate-commentary-btn');
+  if (regenCommentaryBtn) {
+    regenCommentaryBtn.addEventListener('click', () => {
+      getResearchNote();
+    });
+  }
+
   // Sector Filter on Tab 1
   const sectorFilter = document.getElementById('sector-filter');
   if (sectorFilter) {
@@ -1713,7 +1723,245 @@ function showSyncStatus(msg, isError) {
   }
 }
 
-// OpenRouter AI Quant Research Generation
+// ==========================================
+// Portfolio-Level Executive Commentary & AI Research
+// ==========================================
+
+/**
+ * Builds the quantitative JSON payload of all 10 portfolio constituents containing:
+ * - weight, price, day change, momentum, sentiment, and signal classification
+ *
+ * @returns {Array<Object>} 10-holding quantitative state payload
+ */
+function buildPortfolioHoldingsPayload() {
+  return PORTFOLIO_CONSTITUENTS.map(stock => {
+    const data = (typeof appState !== 'undefined' && appState.stockDataMap) ? appState.stockDataMap[stock.ticker] : null;
+    const latestPrice = data ? data.latestPrice : stock.basePrice;
+    const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
+    const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
+    const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
+    const sentiment = (typeof appState !== 'undefined' && appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
+      ? appState.sentimentScores[stock.ticker]
+      : (stock.sentimentScore !== undefined ? stock.sentimentScore : 0);
+    const signal = classifySignal(mom20, isAbove, sentiment);
+
+    return {
+      ticker: stock.ticker,
+      name: stock.name,
+      sector: stock.sector,
+      weight: formatWeight(stock.weight),
+      price: Number(latestPrice.toFixed(2)),
+      dayChange: `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`,
+      day_change: `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`,
+      momentum: `${mom20 >= 0 ? '+' : ''}${mom20.toFixed(2)}%`,
+      sentiment: Number(sentiment.toFixed(2)),
+      signalClassification: signal,
+      signal_classification: signal,
+      signal: signal
+    };
+  });
+}
+
+/**
+ * Portfolio-level Executive Commentary Generator.
+ * Replaces single-stock research note with a portfolio-wide synthesis.
+ * Sends OpenRouter (anthropic/claude-3.5-sonnet, max_tokens 2000, reasoning disabled)
+ * a JSON payload of all 10 holdings with weight, price, day change, momentum, sentiment,
+ * and signal classification.
+ * Prompts the model to write a 150-word executive commentary covering overall portfolio
+ * positioning, and explicitly naming any holdings flagged as Bubble Risk.
+ *
+ * Displays the result in the "Executive Commentary" panel above the holdings table,
+ * and returns the generated commentary text.
+ *
+ * @param {Array} [customHoldings=null] - Optional 10-holding payload override
+ * @returns {Promise<string>} The generated executive commentary text
+ */
+async function getResearchNote(customHoldings = null) {
+  const holdingsPayload = customHoldings || buildPortfolioHoldingsPayload();
+  const apiKey = (typeof appState !== 'undefined' && appState.openRouterKey)
+    ? appState.openRouterKey
+    : (typeof localStorage !== 'undefined' ? localStorage.getItem('openrouter_key') || '' : '');
+
+  const contentEl = typeof document !== 'undefined' ? document.getElementById('executive-commentary-content') : null;
+  const timestampEl = typeof document !== 'undefined' ? document.getElementById('commentary-timestamp') : null;
+  const regenBtn = typeof document !== 'undefined' ? document.getElementById('regenerate-commentary-btn') : null;
+  const modelBadge = typeof document !== 'undefined' ? document.getElementById('commentary-model-badge') : null;
+  const riskBadge = typeof document !== 'undefined' ? document.getElementById('commentary-risk-badge') : null;
+
+  if (regenBtn) {
+    regenBtn.disabled = true;
+    regenBtn.innerHTML = `
+      <svg class="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 0.25rem;">
+        <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+      </svg>
+      Synthesizing...
+    `;
+  }
+
+  if (contentEl) {
+    contentEl.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; color: var(--color-gold);">
+        <svg class="animate-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+          <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+        </svg>
+        <span style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-secondary);">Synthesizing portfolio executive commentary via OpenRouter...</span>
+      </div>
+    `;
+  }
+
+  let commentaryText = '';
+  let isAiGenerated = false;
+
+  const bubbleRiskItems = holdingsPayload.filter(h =>
+    h.signalClassification === 'Bubble Risk' || h.signal_classification === 'Bubble Risk' || h.signal === 'Bubble Risk'
+  );
+  const confirmedBuyItems = holdingsPayload.filter(h =>
+    h.signalClassification === 'Confirmed Buy' || h.signal_classification === 'Confirmed Buy' || h.signal === 'Confirmed Buy'
+  );
+
+  if (apiKey) {
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://aistudio.google.com',
+          'X-Title': 'AI Quant Terminal'
+        },
+        body: JSON.stringify({
+          model: 'anthropic/claude-3.5-sonnet',
+          max_tokens: 2000,
+          reasoning: {
+            effort: 'none'
+          },
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver an authoritative 150-word executive commentary covering overall portfolio positioning based on the provided 10-holding JSON basket. You MUST explicitly name any holdings flagged as Bubble Risk (or explicitly confirm if zero holdings currently meet the Bubble Risk criteria) and analyze their sentiment vs momentum divergence. Maintain an institutional, concise tone under 175 words.'
+            },
+            {
+              role: 'user',
+              content: `Here is the current quantitative state of our 10-holding AI infrastructure portfolio in JSON format:\n\n${JSON.stringify(holdingsPayload, null, 2)}\n\nPlease write a 150-word executive commentary covering overall portfolio positioning, sector momentum, and explicitly naming any holdings flagged as Bubble Risk.`
+            }
+          ]
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`OpenRouter HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const rawContent = data.choices?.[0]?.message?.content;
+      if (rawContent && rawContent.trim().length > 0) {
+        commentaryText = rawContent.trim();
+        isAiGenerated = true;
+      } else {
+        throw new Error('Empty completion returned from OpenRouter');
+      }
+    } catch (err) {
+      console.warn('OpenRouter API call failed, falling back to quantitative portfolio synthesis:', err.message);
+      commentaryText = generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems, `OpenRouter API Notice: ${err.message}`);
+    }
+  } else {
+    // Generate dynamic quantitative synthesis directly from current 10-holding data
+    commentaryText = generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems);
+  }
+
+  // Update DOM elements
+  if (contentEl) {
+    contentEl.innerHTML = formatCommentaryHtml(commentaryText);
+  }
+
+  if (timestampEl) {
+    const now = new Date();
+    timestampEl.textContent = `Updated ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  if (modelBadge) {
+    modelBadge.textContent = isAiGenerated ? 'OpenRouter Claude 3.5' : 'Systematic Quant Engine';
+    modelBadge.className = isAiGenerated ? 'badge-pill badge-live' : 'badge-pill badge-gold';
+  }
+
+  if (riskBadge) {
+    if (bubbleRiskItems.length > 0) {
+      riskBadge.textContent = `${bubbleRiskItems.length} Bubble Risk Flagged`;
+      riskBadge.className = 'badge-pill badge-danger';
+    } else {
+      riskBadge.textContent = '0 Bubble Risk Holdings';
+      riskBadge.className = 'badge-pill badge-neutral';
+    }
+  }
+
+  if (regenBtn) {
+    regenBtn.disabled = false;
+    regenBtn.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;">
+        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+      </svg>
+      Regenerate
+    `;
+  }
+
+  return commentaryText;
+}
+
+/**
+ * Generates dynamic ~150-word executive commentary across the 10 holdings
+ * explicitly naming any holdings flagged as Bubble Risk and analyzing overall positioning.
+ */
+function generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems, noticeMsg = '') {
+  const avgDayChange = (holdingsPayload.reduce((sum, h) => sum + (parseFloat(h.dayChange) || 0), 0) / holdingsPayload.length).toFixed(2);
+  const avgMom = (holdingsPayload.reduce((sum, h) => sum + (parseFloat(h.momentum) || 0), 0) / holdingsPayload.length).toFixed(2);
+
+  let bubbleRiskSection = '';
+  if (bubbleRiskItems.length > 0) {
+    const names = bubbleRiskItems.map(h => `<span class="bubble-risk-tag">${h.ticker} (${h.name})</span>`).join(', ');
+    bubbleRiskSection = `Tactical caution is explicitly warranted on ${names}, flagged under a <strong>Bubble Risk</strong> classification due to elevated 7-day sentiment exceeding underlying price momentum and moving average confirmation.`;
+  } else {
+    bubbleRiskSection = `Currently, zero constituents breach the <strong>Bubble Risk</strong> threshold; underlying price momentum across Semiconductor and Hyperscaler compute nodes remains in technical alignment with prevailing sentiment.`;
+  }
+
+  const buySection = confirmedBuyItems.length > 0
+    ? `Leadership continues to be anchored by <strong>Confirmed Buy</strong> signals in ${confirmedBuyItems.slice(0, 4).map(h => `<span class="confirmed-buy-tag">${h.ticker}</span>`).join(', ')}, supported by positive 20-day momentum and firm positioning above respective 50-day moving averages.`
+    : `Momentum has compressed across core names, warranting a neutral defensive posture.`;
+
+  const noticeHtml = noticeMsg ? `<div class="commentary-notice">${noticeMsg} (Displaying baseline quantitative portfolio synthesis below)</div>` : '';
+
+  return `
+    ${noticeHtml}
+    <p>The 10-holding AI Infrastructure basket maintains a disciplined factor posture balanced across Semiconductors (40%), Cloud Hyperscalers (40%), and Enterprise AI Software (20%). The basket is currently tracking an average day return of <strong>${avgDayChange >= 0 ? '+' : ''}${avgDayChange}%</strong> with 20-day momentum averaging <strong>${avgMom >= 0 ? '+' : ''}${avgMom}%</strong>. ${buySection}</p>
+    <p>${bubbleRiskSection} Hyperscaler datacenter CapEx remains the primary fundamental pillar sustaining revenue across advanced node foundries, high-bandwidth memory (HBM3e), and custom silicon networking co-design.</p>
+    <p>We advise maintaining the benchmark equal 10.0% target weight allocation across all ten holdings with systematic rebalancing bands of &plusmn;2.5%, hedging high-beta semiconductor constituents against potential electrical grid interconnection delays and macro digestion cycles.</p>
+  `.trim();
+}
+
+/**
+ * Formats commentary text into HTML paragraphs and highlights signal tokens
+ */
+function formatCommentaryHtml(text) {
+  if (!text) return '';
+  let html = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+  // Highlight Bubble Risk occurrences if not already wrapped
+  html = html.replace(/\bBubble Risk\b(?![^<]*>)/gi, '<span class="bubble-risk-tag">Bubble Risk</span>');
+  html = html.replace(/\bConfirmed Buy\b(?![^<]*>)/gi, '<span class="confirmed-buy-tag">Confirmed Buy</span>');
+
+  if (!html.includes('<p>') && !html.includes('<div>')) {
+    const paragraphs = html.split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 0);
+    html = paragraphs.map(p => `<p>${p}</p>`).join('');
+  }
+
+  return html;
+}
+
+// OpenRouter AI Quant Research Generation (Tab 3)
 async function handleGenerateAiResearchNote() {
   const outputArea = document.getElementById('ai-output-area');
   const customPrompt = document.getElementById('custom-prompt-input')?.value.trim();
@@ -1742,11 +1990,16 @@ async function handleGenerateAiResearchNote() {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'https://aistudio.google.com',
+        'X-Title': 'AI Quant Terminal'
       },
       body: JSON.stringify({
         model: 'anthropic/claude-3.5-sonnet',
-        max_tokens: 2200,
+        max_tokens: 2000,
+        reasoning: {
+          effort: 'none'
+        },
         messages: [
           {
             role: 'system',
@@ -1914,5 +2167,9 @@ window.fetchTimeSeriesData = fetchTimeSeriesData;
 window.fetchPriceData = fetchPriceData;
 window.computeQuantFactors = computeQuantFactors;
 window.fetchAllHoldingsLiveQuotes = fetchAllHoldingsLiveQuotes;
+window.classifySignal = classifySignal;
+window.getSignalTooltip = getSignalTooltip;
+window.buildPortfolioHoldingsPayload = buildPortfolioHoldingsPayload;
+window.getResearchNote = getResearchNote;
 window.PORTFOLIO_CONSTITUENTS = PORTFOLIO_CONSTITUENTS;
 window.appState = appState;

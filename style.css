@@ -597,6 +597,111 @@ button {
 }
 
 /* ==========================================================================
+   Executive Commentary Panel (Above Holdings Matrix)
+   ========================================================================== */
+.executive-commentary-panel {
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.15rem;
+}
+
+.commentary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.commentary-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.commentary-title {
+  margin: 0;
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.commentary-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.commentary-timestamp {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.executive-commentary-content {
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.executive-commentary-content p {
+  margin: 0 0 0.55rem;
+}
+
+.executive-commentary-content p:last-child {
+  margin-bottom: 0;
+}
+
+.executive-commentary-content strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.bubble-risk-pill,
+.executive-commentary-content .bubble-risk-tag {
+  color: var(--color-red);
+  background: var(--color-red-dim);
+  border: 1px solid var(--color-red-border);
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.785rem;
+  display: inline-block;
+}
+
+.confirmed-buy-pill,
+.executive-commentary-content .confirmed-buy-tag {
+  color: var(--color-green);
+  background: var(--color-green-dim);
+  border: 1px solid var(--color-green-border);
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.785rem;
+  display: inline-block;
+}
+
+.commentary-notice {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.45rem;
+  border-top: 1px dashed var(--color-border-subtle);
+  padding-top: 0.35rem;
+}
+
+/* ==========================================================================
    TABLE LAYOUT & STYLING:
    - Wrapped in container with overflow-x: auto
    - Sticky TICKER column (left: 0) with solid background so no bleed-through
