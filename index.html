@@ -81,12 +81,15 @@
             <p class="field-hint">Claude 3.5 Sonnet / Gemini LLM (<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>)</p>
           </div>
 
-          <div class="action-btn-wrap" style="margin-top: 0.5rem;">
+          <div class="action-btn-wrap" style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
             <button type="button" id="load-portfolio-btn" class="primary-btn btn-load-portfolio">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
               Load Portfolio Dashboard
+            </button>
+            <button type="button" id="fetch-sentiment-btn" class="secondary-btn btn-sm" style="width: 100%;">
+              Fetch 7D Sentiment (Alpha Vantage)
             </button>
           </div>
           <div id="sync-status" class="sync-status-text"></div>
@@ -162,6 +165,7 @@
                     <th>50D SMA</th>
                     <th>90D Trend</th>
                     <th>Quant Score</th>
+                    <th>Signal</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -183,6 +187,7 @@
                 <span class="badge-pill" id="insp-ticker">NVDA</span>
                 <span class="badge-pill badge-neutral" id="insp-sector">Semiconductors</span>
                 <span class="badge-pill badge-amber" id="insp-weight">Weight: 10.0%</span>
+                <span class="badge-pill badge-live" id="insp-signal">Confirmed Buy</span>
               </div>
               <h2 id="insp-name">NVIDIA Corporation</h2>
               <p class="panel-subtitle" id="insp-thesis-headline">Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 rack scale.</p>
@@ -206,6 +211,9 @@
               </div>
               <div class="current-price" id="insp-price">$128.50</div>
               <div class="price-change text-positive" id="insp-change">+3.42% Today</div>
+              <button type="button" id="insp-fetch-sentiment-btn" class="secondary-btn btn-sm" style="margin-top: 0.35rem; font-size: 0.72rem; padding: 0.2rem 0.5rem;">
+                Fetch 7D Sentiment
+              </button>
             </div>
           </div>
 
@@ -231,6 +239,10 @@
               <span class="metric-desc" id="insp-sma-50-val">50-Day SMA: $122.40</span>
             </div>
             <div class="metric-box">
+              <span class="metric-num" id="insp-sentiment">--</span>
+              <span class="metric-desc">7D News Sentiment</span>
+            </div>
+            <div class="metric-box">
               <span class="metric-num text-positive" id="insp-momentum">96 / 100</span>
               <span class="metric-desc">Quant Factor Score</span>
             </div>
@@ -239,7 +251,7 @@
               <span class="metric-desc">Quality & ROIC Factor</span>
             </div>
             <div class="metric-box">
-              <span class="metric-num text-peach" id="insp-ai-exposure">98%</span>
+              <span class="metric-num text-gold" id="insp-ai-exposure">98%</span>
               <span class="metric-desc">AI Workload Pure-Play</span>
             </div>
             <div class="metric-box">
@@ -338,31 +350,31 @@
                   <span>Semiconductors (NVDA, AMD, TSM, AVGO)</span>
                   <strong>40.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 40%; background: #0284c7;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 40%; background: var(--color-navy);"></div></div>
 
                 <div class="factor-label-row">
                   <span>Software & Cloud (MSFT, ORCL)</span>
                   <strong>20.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 20%; background: #f4a261;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 20%; background: var(--color-gold);"></div></div>
 
                 <div class="factor-label-row">
                   <span>Internet & Cloud (GOOGL, AMZN)</span>
                   <strong>20.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 20%; background: #0ea5e9;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 20%; background: var(--color-emerald);"></div></div>
 
                 <div class="factor-label-row">
                   <span>Digital Media & AI (META)</span>
                   <strong>10.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 10%; background: #a855f7;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 10%; background: var(--color-burgundy);"></div></div>
 
                 <div class="factor-label-row">
                   <span>Enterprise AI Software (PLTR)</span>
                   <strong>10.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 10%; background: #10b981;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 10%; background: var(--color-emerald);"></div></div>
               </div>
 
               <div class="quote-box" style="margin-top: 1.5rem;">

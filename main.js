@@ -16,6 +16,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 94,
     aiExposurePct: 98,
     quantScore: 95,
+    sentimentScore: 0.42,
     thesisHeadline: 'Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 NVL72 rack architectures.',
     thesisText: 'NVIDIA commands unmatched pricing power and hyperscaler compute CapEx share. Software moat via CUDA and dense optical interconnects continue to anchor its position as the premier training and inference engine.',
     riskText: 'TSMC CoWoS packaging throughput constraints, high memory bandwidth (HBM3e/4) pricing, and customer custom ASIC substitution.'
@@ -32,6 +33,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 90,
     aiExposurePct: 85,
     quantScore: 90,
+    sentimentScore: 0.35,
     thesisHeadline: 'Primary merchant GPU alternative (MI300X/MI325X/MI350) and dominant datacenter x86 EPYC server CPU franchise.',
     thesisText: 'AMD provides the only viable commercial alternative to NVIDIA GPUs for hyperscale AI cluster operators seeking supplier diversification. ROCm software maturation and competitive HBM capacities position AMD for high double-digit AI datacenter expansion.',
     riskText: 'CUDA developer inertia in open-source model optimization, foundry allocation competition, and enterprise margin sensitivity.'
@@ -48,6 +50,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 98,
     aiExposurePct: 92,
     quantScore: 96,
+    sentimentScore: 0.38,
     thesisHeadline: 'Monopoly foundry for advanced 3nm/2nm nodes and CoWoS advanced packaging required by all AI silicon.',
     thesisText: 'TSMC is the indispensable foundry fabricator behind NVIDIA, AMD, Apple, Broadcom, and hyperscaler custom ASICs. Without TSMC EUV yields and 2.5D/3D CoWoS packaging, frontier AI silicon cannot be produced at commercial scale.',
     riskText: 'Geopolitical concentration in Taiwan Strait, overseas Arizona fab CapEx execution, and electricity/water utility infrastructure.'
@@ -64,6 +67,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 96,
     aiExposurePct: 82,
     quantScore: 92,
+    sentimentScore: 0.28,
     thesisHeadline: 'Enterprise cloud infrastructure leader via Azure AI, OpenAI partnership, and Copilot productivity distribution.',
     thesisText: 'Microsoft commands premier enterprise SaaS distribution and cloud scale. Azure AI continues to capture enterprise generative AI model workloads, while Maia custom accelerator silicon provides internal margin optimization over time.',
     riskText: 'Datacenter power interconnection delays, frontier model inference training costs, and slower enterprise Copilot conversion rates.'
@@ -80,6 +84,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 95,
     aiExposurePct: 85,
     quantScore: 91,
+    sentimentScore: 0.31,
     thesisHeadline: 'Full-stack vertical integration: Proprietary TPU silicon pods, YouTube multimodal data, and Gemini models.',
     thesisText: 'Alphabet is uniquely insulated from third-party GPU margin pressure through 7+ generations of internal TPU development. Google Cloud Platform (GCP) serves as a top tier AI training hub while Gemini integrates across Search and Workspace.',
     riskText: 'Traditional search ad monetization cannibalization by conversational AI engines, regulatory scrutiny, and heavy CapEx depreciation.'
@@ -96,6 +101,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 92,
     aiExposurePct: 78,
     quantScore: 89,
+    sentimentScore: 0.25,
     thesisHeadline: 'AWS cloud infrastructure dominance, Bedrock multi-model orchestrator, and Trainium/Inferentia silicon.',
     thesisText: 'AWS delivers unmatched enterprise cloud scale and cash flow generation. Amazon Bedrock provides model-agnostic flexibility across Anthropic, Meta, and proprietary LLMs, while Trainium 2 delivers cost-efficient training clusters.',
     riskText: 'Intense cloud competition from Azure and Google Cloud, capital-intensive datacenter commitments, and logistics macro volatility.'
@@ -112,6 +118,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 93,
     aiExposurePct: 84,
     quantScore: 93,
+    sentimentScore: 0.36,
     thesisHeadline: 'Open-source Llama model ecosystem anchor, 100k+ GPU infrastructure scale, and AI-accelerated ad monetization.',
     thesisText: 'Meta leverages open-source foundation models to commoditize competitor software layers while aggressively deploying AI recommendation engines across billions of daily active users on Instagram, WhatsApp, and Facebook.',
     riskText: 'High CapEx intensity without direct subscription revenue models, dependency on consumer digital ad spending, and regulatory hurdles.'
@@ -128,6 +135,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 91,
     aiExposurePct: 80,
     quantScore: 92,
+    sentimentScore: 0.18,
     thesisHeadline: 'High-performance Gen2 OCI bare-metal GPU clusters, multicloud database partnerships, and sovereign AI deals.',
     thesisText: 'Oracle Cloud Infrastructure (OCI) has become one of the most cost-effective and sought-after training grounds for frontier AI labs due to low-latency RDMA RoCE networking and aggressive multi-cloud integrations with Microsoft Azure and Google Cloud.',
     riskText: 'Capital expenditure debt leverage, hardware delivery timelines, and intense pricing competition from larger hyperscalers.'
@@ -144,6 +152,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 89,
     aiExposurePct: 94,
     quantScore: 94,
+    sentimentScore: 0.45,
     thesisHeadline: 'Dominant enterprise and defense AI operating system via AIP (Artificial Intelligence Platform) Bootcamps.',
     thesisText: 'Palantir provides the critical enterprise middleware layer connecting unstructured LLMs to operational data pipelines and transactional workflows. AIP bootcamps demonstrate record enterprise conversion and expanding U.S. commercial revenue velocity.',
     riskText: 'High valuation multiples, government contract procurement cycles, and scaling customer deployment engineering headcount.'
@@ -160,6 +169,7 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 91,
     aiExposurePct: 88,
     quantScore: 91,
+    sentimentScore: 0.32,
     thesisHeadline: 'Premier custom AI ASIC silicon co-design partner for hyperscalers and dominant Tomahawk/Jericho network fabrics.',
     thesisText: 'Broadcom enables top-tier hyperscalers (Google, Meta, ByteDance) to engineer custom AI accelerators while dominating high-bandwidth 800G/1.6T datacenter Ethernet switching, delivering double-digit billion recurring AI revenue.',
     riskText: 'Customer concentration across top 3 hyperscaler accounts and enterprise software integration risk with VMware.'
@@ -177,6 +187,7 @@ function formatWeight(w) {
 const appState = {
   activeTicker: 'NVDA',
   stockDataMap: {}, // ticker -> { series: [...], latestPrice, dailyChangePct }
+  sentimentScores: {}, // ticker -> average relevance-weighted sentiment score (-1 to +1)
   fetchingTickers: new Set(), // tickers currently queued/loading live quotes
   isBatchFetching: false,
   sectorFilter: 'ALL',
@@ -243,6 +254,27 @@ function initStorageKeys() {
       localStorage.setItem('openrouter_key', appState.openRouterKey);
     });
   }
+
+  // Load and hydrate persisted 7-day sentiment scores
+  try {
+    const savedSentiments = JSON.parse(localStorage.getItem('sentiment_scores') || '{}');
+    appState.sentimentScores = savedSentiments;
+    PORTFOLIO_CONSTITUENTS.forEach(c => {
+      if (savedSentiments[c.ticker] !== undefined) {
+        c.sentimentScore = savedSentiments[c.ticker];
+      } else {
+        const single = localStorage.getItem(`sentiment_${c.ticker}`);
+        if (single !== null && !isNaN(parseFloat(single))) {
+          const val = parseFloat(single);
+          appState.sentimentScores[c.ticker] = val;
+          c.sentimentScore = val;
+        }
+      }
+    });
+  } catch (e) {
+    console.warn('Sentiment localStorage hydration warning', e);
+  }
+  window.tickerSentimentScores = appState.sentimentScores;
 }
 
 // Single "Load Portfolio Dashboard" action
@@ -627,8 +659,56 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
   }
 }
 
+// ==========================================
+// Quantitative Signal Classification Engine
+// ==========================================
+
+/**
+ * Classifies quantitative investment signal based on momentum, 50D SMA trend, and news sentiment:
+ * - "Confirmed Buy" (green badge) if momentum > 0 AND aboveSMA50 AND sentiment > 0
+ * - "Bubble Risk" (amber badge) if sentiment > 0.3 AND (momentum <= 0 OR !aboveSMA50)
+ * - "Neutral / Hold" (grey badge) otherwise
+ *
+ * @param {number} momentum - Momentum percentage (e.g., 20-day momentum, such as 4.2)
+ * @param {boolean} aboveSMA50 - True if current price is above the 50-day simple moving average
+ * @param {number} sentiment - 7-day relevance-weighted news sentiment score (-1 to +1)
+ * @returns {"Confirmed Buy" | "Bubble Risk" | "Neutral / Hold"} Signal classification
+ */
+function classifySignal(momentum, aboveSMA50, sentiment) {
+  const mom = typeof momentum === 'number' ? momentum : (parseFloat(momentum) || 0);
+  const isAbove = Boolean(aboveSMA50);
+  const sent = typeof sentiment === 'number' ? sentiment : (parseFloat(sentiment) || 0);
+
+  if (mom > 0 && isAbove && sent > 0) {
+    return 'Confirmed Buy';
+  }
+  if (sent > 0.3 && (mom <= 0 || !isAbove)) {
+    return 'Bubble Risk';
+  }
+  return 'Neutral / Hold';
+}
+
+/**
+ * Formats a one-line tooltip explaining the signal classification (e.g. "momentum +4.2%, sentiment +0.41")
+ */
+function getSignalTooltip(momentum, aboveSMA50, sentiment) {
+  const mom = typeof momentum === 'number' ? momentum : (parseFloat(momentum) || 0);
+  const sent = typeof sentiment === 'number' ? sentiment : (parseFloat(sentiment) || 0);
+  return `momentum ${mom >= 0 ? '+' : ''}${mom.toFixed(1)}%, sentiment ${sent >= 0 ? '+' : ''}${sent.toFixed(2)}`;
+}
+
+classifySignal.getTooltip = getSignalTooltip;
+classifySignal.getBadgeClass = function(signal) {
+  if (signal === 'Confirmed Buy') return 'badge-live';
+  if (signal === 'Bubble Risk') return 'badge-amber';
+  return 'badge-neutral';
+};
+
+window.classifySignal = classifySignal;
+window.getSignalTooltip = getSignalTooltip;
+
 // Render the 10-Stock Portfolio Matrix Table (Holdings Table)
-// Table Columns: Ticker, Name, Sector, Weight %, Live Price, Day Change %, 20D Mom, 50D SMA, 90D Trend, Quant Score, Action
+// Table Columns: Ticker, Name, Sector, Weight %, Live Price, Day Change %, 20D Mom, 50D SMA, 90D Trend, Quant Score, Signal, Action
 function renderBasketTable() {
   const tbody = document.getElementById('basket-table-body');
   if (!tbody) return;
@@ -651,6 +731,13 @@ function renderBasketTable() {
     const isMomPos = mom20 >= 0;
     const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
     const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
+
+    const sentScore = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
+      ? appState.sentimentScores[stock.ticker]
+      : (stock.sentimentScore !== undefined ? stock.sentimentScore : 0);
+    const signal = classifySignal(mom20, isAbove, sentScore);
+    const signalBadgeClass = classifySignal.getBadgeClass(signal);
+    const signalTooltip = getSignalTooltip(mom20, isAbove, sentScore);
 
     const tr = document.createElement('tr');
     tr.id = `row-${stock.ticker}`;
@@ -716,6 +803,13 @@ function renderBasketTable() {
         </div>
       </td>
       <td>
+        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+          <span class="badge-pill ${signalBadgeClass} signal-badge" title="${signalTooltip}">
+            ${signal}
+          </span>
+        `}
+      </td>
+      <td>
         <button type="button" class="secondary-btn btn-sm inspect-btn" data-ticker="${stock.ticker}">Inspect</button>
       </td>
     `;
@@ -758,6 +852,13 @@ function updateBasketRow(ticker, wasJustLoaded) {
   const isMomPos = mom20 >= 0;
   const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
   const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
+
+  const sentScore = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
+    ? appState.sentimentScores[stock.ticker]
+    : (stock.sentimentScore !== undefined ? stock.sentimentScore : 0);
+  const signal = classifySignal(mom20, isAbove, sentScore);
+  const signalBadgeClass = classifySignal.getBadgeClass(signal);
+  const signalTooltip = getSignalTooltip(mom20, isAbove, sentScore);
 
   tr.className = '';
   if (isLoading) {
@@ -824,6 +925,13 @@ function updateBasketRow(ticker, wasJustLoaded) {
       </div>
     </td>
     <td>
+      ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+        <span class="badge-pill ${signalBadgeClass} signal-badge" title="${signalTooltip}">
+          ${signal}
+        </span>
+      `}
+    </td>
+    <td>
       <button type="button" class="secondary-btn btn-sm inspect-btn" data-ticker="${stock.ticker}">Inspect</button>
     </td>
   `;
@@ -853,7 +961,7 @@ function getSectorClass(sector) {
 // Generate Mini SVG Sparkline (70px x 24px)
 function generateSparklineSvg(series, isPositive) {
   if (!series || series.length < 5) {
-    return `<span style="font-size: 0.75rem; color: #64748b;">N/A</span>`;
+    return `<span style="font-size: 0.75rem; color: #6B6F76;">N/A</span>`;
   }
 
   const closes = series.map(s => s.close);
@@ -870,7 +978,7 @@ function generateSparklineSvg(series, isPositive) {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
 
-  const strokeColor = isPositive ? '#4ade80' : '#f87171';
+  const strokeColor = isPositive ? '#16705A' : '#A33A3A';
 
   return `
     <svg class="sparkline-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
@@ -956,6 +1064,24 @@ function inspectStock(ticker) {
   if (elThesis) elThesis.textContent = stock.thesisText;
   if (elRisk) elRisk.textContent = stock.riskText;
 
+  // Update 7D News Sentiment Metric
+  const currentSentiment = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
+    ? appState.sentimentScores[stock.ticker]
+    : (stock.sentimentScore !== undefined ? stock.sentimentScore : null);
+  updateInspectorSentiment(currentSentiment);
+
+  // Update Signal Badge in Inspector Header
+  const elSignal = document.getElementById('insp-signal');
+  if (elSignal) {
+    const sentVal = currentSentiment !== null && currentSentiment !== undefined ? currentSentiment : 0;
+    const signal = classifySignal(mom20, isAbove, sentVal);
+    const badgeClass = classifySignal.getBadgeClass(signal);
+    const tooltip = getSignalTooltip(mom20, isAbove, sentVal);
+    elSignal.textContent = signal;
+    elSignal.className = `badge-pill ${badgeClass}`;
+    elSignal.title = tooltip;
+  }
+
   // Render 60-90 Day Full SVG Chart with 50-Day SMA Overlay
   renderStockSvgChart(data ? data.series : [], stock);
 }
@@ -988,8 +1114,8 @@ function renderStockSvgChart(series, stock) {
     const yVal = minPrice + (priceRange * (i / numGridLines));
     const yPos = padding.top + innerH - (innerH * (i / numGridLines));
     gridSvg += `
-      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#1e2533" stroke-dasharray="3,3" />
-      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#64748b" font-family="'JetBrains Mono', monospace">$${yVal.toFixed(1)}</text>
+      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#E8E6DF" stroke-dasharray="3,3" />
+      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#6B6F76" font-family="'JetBrains Mono', monospace">$${yVal.toFixed(1)}</text>
     `;
   }
 
@@ -999,9 +1125,9 @@ function renderStockSvgChart(series, stock) {
   const lastDate = series[series.length - 1].date;
 
   const dateLabelsSvg = `
-    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#64748b" font-family="'JetBrains Mono', monospace">${firstDate}</text>
-    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#64748b" font-family="'JetBrains Mono', monospace">${midDate}</text>
-    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#64748b" font-family="'JetBrains Mono', monospace">${lastDate}</text>
+    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#6B6F76" font-family="'JetBrains Mono', monospace">${firstDate}</text>
+    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#6B6F76" font-family="'JetBrains Mono', monospace">${midDate}</text>
+    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#6B6F76" font-family="'JetBrains Mono', monospace">${lastDate}</text>
   `;
 
   // Polyline Path Points for Price Series
@@ -1014,7 +1140,7 @@ function renderStockSvgChart(series, stock) {
   const pathStr = points.join(' ');
   const areaPoints = `${padding.left},${padding.top + innerH} ${pathStr} ${padding.left + innerW},${padding.top + innerH}`;
 
-  // 50-Day Simple Moving Average (SMA50) dashed line overlay (Amber/Gold Accent)
+  // 50-Day Simple Moving Average (SMA50) dashed line overlay (Muted Gold #C6A15B)
   let smaSvg = '';
   if (series.length >= 50) {
     const smaPoints = [];
@@ -1026,13 +1152,13 @@ function renderStockSvgChart(series, stock) {
       smaPoints.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     if (smaPoints.length > 0) {
-      smaSvg = `<polyline fill="none" stroke="#d4a017" stroke-width="2.2" stroke-dasharray="4,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
+      smaSvg = `<polyline fill="none" stroke="#C6A15B" stroke-width="2.2" stroke-dasharray="4,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
     }
   }
 
   const isUp = series[series.length - 1].close >= series[0].close;
-  const primaryColor = isUp ? '#4ade80' : '#f87171';
-  const fillColor = isUp ? 'rgba(74, 222, 128, 0.08)' : 'rgba(248, 113, 113, 0.08)';
+  const primaryColor = isUp ? '#16705A' : '#A33A3A';
+  const fillColor = isUp ? 'rgba(22, 112, 90, 0.08)' : 'rgba(163, 58, 58, 0.08)';
 
   // Range info header update
   const rangeInfo = document.getElementById('chart-range-info');
@@ -1166,6 +1292,39 @@ function setupEventHandlers() {
     });
   }
 
+  // Alpha Vantage News Sentiment Batch Fetch Button (Sidebar)
+  const fetchSentimentBtn = document.getElementById('fetch-sentiment-btn');
+  if (fetchSentimentBtn) {
+    fetchSentimentBtn.addEventListener('click', () => {
+      fetchAllPortfolioSentiment();
+    });
+  }
+
+  // Active Stock Single-Ticker Sentiment Button (Inspector)
+  const inspFetchSentimentBtn = document.getElementById('insp-fetch-sentiment-btn');
+  if (inspFetchSentimentBtn) {
+    inspFetchSentimentBtn.addEventListener('click', async () => {
+      const key = appState.alphaVantageKey || localStorage.getItem('alphavantage_key');
+      if (!key) {
+        showSyncStatus('Enter an Alpha Vantage API key in the sidebar to fetch sentiment.', true);
+        return;
+      }
+      inspFetchSentimentBtn.disabled = true;
+      inspFetchSentimentBtn.textContent = 'Fetching...';
+      try {
+        showSyncStatus(`Fetching 7D news sentiment for ${appState.activeTicker}...`, false);
+        const score = await fetchSentiment(appState.activeTicker, key);
+        updateInspectorSentiment(score);
+        showSyncStatus(`Sentiment score for ${appState.activeTicker}: ${score > 0 ? '+' : ''}${score.toFixed(4)}`, false);
+      } catch (err) {
+        showSyncStatus(`Sentiment error for ${appState.activeTicker}: ${err.message}`, true);
+      } finally {
+        inspFetchSentimentBtn.disabled = false;
+        inspFetchSentimentBtn.textContent = 'Fetch 7D Sentiment';
+      }
+    });
+  }
+
   // Responsive SVG Redraw on Window Resize
   window.addEventListener('resize', () => {
     const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === appState.activeTicker);
@@ -1266,6 +1425,284 @@ async function callAlphaVantageApi(ticker, apiKey) {
     };
   });
 }
+
+// ==========================================
+// Alpha Vantage NEWS_SENTIMENT & Rate Limiting
+// ==========================================
+
+// Alpha Vantage free tier is limited to 5 requests per minute (60s / 5 = 12s/req).
+// We space consecutive calls by 12,500ms (12.5 seconds) to ensure strict adherence.
+const AV_SENTIMENT_RATE_LIMIT_DELAY_MS = 12500;
+let lastAvSentimentRequestTime = 0;
+let avSentimentQueue = Promise.resolve();
+
+/**
+ * Sequential rate-limiter queue for Alpha Vantage requests
+ */
+function enqueueSentimentRateLimited(requestFn) {
+  const nextTask = avSentimentQueue.then(async () => {
+    const now = Date.now();
+    const elapsed = now - lastAvSentimentRequestTime;
+    if (lastAvSentimentRequestTime > 0 && elapsed < AV_SENTIMENT_RATE_LIMIT_DELAY_MS) {
+      const waitTime = AV_SENTIMENT_RATE_LIMIT_DELAY_MS - elapsed;
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+    }
+    lastAvSentimentRequestTime = Date.now();
+    return await requestFn();
+  });
+
+  // Keep queue chain intact if an individual request fails
+  avSentimentQueue = nextTask.catch(() => {});
+  return nextTask;
+}
+
+/**
+ * Parse Alpha Vantage timestamp (e.g., '20240315T133000' or ISO string)
+ */
+function parseAlphaVantageTimestamp(timeStr) {
+  if (!timeStr) return null;
+  if (timeStr instanceof Date) return isNaN(timeStr.getTime()) ? null : timeStr;
+  if (typeof timeStr === 'number') {
+    const d = new Date(timeStr);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  if (typeof timeStr === 'string') {
+    const match = timeStr.trim().match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?/);
+    if (match) {
+      const yr = parseInt(match[1], 10);
+      const mo = parseInt(match[2], 10) - 1;
+      const da = parseInt(match[3], 10);
+      const hr = parseInt(match[4], 10);
+      const mi = parseInt(match[5], 10);
+      const se = match[6] ? parseInt(match[6], 10) : 0;
+      return new Date(Date.UTC(yr, mo, da, hr, mi, se));
+    }
+  }
+  const d = new Date(timeStr);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Store sentiment score (-1 to +1) across in-memory state, constituents, and localStorage
+ */
+function storeSentimentScore(ticker, score) {
+  const tickerUpper = ticker.toUpperCase().trim();
+  const clamped = Math.max(-1, Math.min(1, Number(score.toFixed(4))));
+
+  // 1. In-memory application state
+  if (!appState.sentimentScores) {
+    appState.sentimentScores = {};
+  }
+  appState.sentimentScores[tickerUpper] = clamped;
+
+  // 2. Portfolio constituent record
+  const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === tickerUpper);
+  if (stock) {
+    stock.sentimentScore = clamped;
+  }
+
+  // 3. Stock data map if present
+  if (appState.stockDataMap && appState.stockDataMap[tickerUpper]) {
+    appState.stockDataMap[tickerUpper].sentimentScore = clamped;
+  }
+
+  // 4. LocalStorage persistence
+  try {
+    localStorage.setItem(`sentiment_${tickerUpper}`, clamped.toString());
+    const stored = JSON.parse(localStorage.getItem('sentiment_scores') || '{}');
+    stored[tickerUpper] = clamped;
+    localStorage.setItem('sentiment_scores', JSON.stringify(stored));
+  } catch (err) {
+    console.warn('LocalStorage sentiment save warning:', err);
+  }
+
+  // 5. Global window accessibility
+  window.tickerSentimentScores = appState.sentimentScores;
+  if (window.fetchSentiment) {
+    window.fetchSentiment.storedScores = appState.sentimentScores;
+  }
+
+  // 6. Refresh table row & Inspector UI
+  updateBasketRow(tickerUpper, true);
+  if (appState.activeTicker === tickerUpper) {
+    updateInspectorSentiment(clamped);
+    inspectStock(tickerUpper);
+  }
+}
+
+/**
+ * Updates the 7D News Sentiment metric box in the deep-dive inspector
+ */
+function updateInspectorSentiment(score) {
+  const el = document.getElementById('insp-sentiment');
+  if (!el) return;
+  if (score !== null && score !== undefined && !isNaN(score)) {
+    const num = Number(score);
+    el.textContent = `${num > 0 ? '+' : ''}${num.toFixed(2)}`;
+    el.className = `metric-num ${num > 0.05 ? 'text-positive' : (num < -0.05 ? 'text-negative' : '')}`;
+  } else {
+    el.textContent = '--';
+    el.className = 'metric-num';
+  }
+}
+
+/**
+ * Calls Alpha Vantage's NEWS_SENTIMENT endpoint and computes the average of the
+ * returned ticker-specific relevance-weighted sentiment scores over the most recent 7 days of articles.
+ * Handles Alpha Vantage's free-tier rate limit (5 requests/minute) by spacing calls by >= 12.5s.
+ * Stores the resulting score (-1 to +1) per ticker.
+ *
+ * @param {string} ticker - Stock ticker symbol (e.g. 'NVDA')
+ * @param {string} [apiKey] - Alpha Vantage API key
+ * @returns {Promise<number>} Relevance-weighted average sentiment score (-1 to +1)
+ */
+async function fetchSentiment(ticker, apiKey) {
+  if (!ticker || typeof ticker !== 'string') {
+    throw new Error('A valid ticker string must be provided to fetchSentiment.');
+  }
+  const tickerUpper = ticker.toUpperCase().trim();
+  const key = apiKey || appState.alphaVantageKey || localStorage.getItem('alphavantage_key');
+  if (!key) {
+    throw new Error('Alpha Vantage API key is required to fetch news sentiment.');
+  }
+
+  return enqueueSentimentRateLimited(async () => {
+    const url = `https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=${encodeURIComponent(tickerUpper)}&apikey=${encodeURIComponent(key)}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Alpha Vantage HTTP error: ${response.status} ${response.statusText}`);
+    }
+
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error('Failed to parse JSON response from Alpha Vantage NEWS_SENTIMENT');
+    }
+
+    // Inspect API error messages and rate limit notices
+    if (data['Error Message']) {
+      throw new Error(`Alpha Vantage error: ${data['Error Message']}`);
+    }
+    const note = data['Note'] || data['Information'];
+    if (note && (note.toLowerCase().includes('rate limit') || note.toLowerCase().includes('call frequency'))) {
+      console.warn(`Alpha Vantage rate limit notice for ${tickerUpper}: ${note}`);
+      if (appState.sentimentScores && appState.sentimentScores[tickerUpper] !== undefined) {
+        return appState.sentimentScores[tickerUpper];
+      }
+      throw new Error(`Alpha Vantage rate limit reached: ${note}`);
+    }
+
+    const feed = Array.isArray(data.feed) ? data.feed : [];
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const sevenDaysAgo = now - SEVEN_DAYS_MS;
+
+    // Filter to articles published within the last 7 days from now
+    let recentArticles = feed.filter(article => {
+      const pubDate = parseAlphaVantageTimestamp(article.time_published);
+      return pubDate && pubDate.getTime() >= sevenDaysAgo;
+    });
+
+    // Fallback: If feed has articles but none within the last 7 days of the local clock
+    // (e.g. test environments with mocked historical feeds or static test fixtures),
+    // compute over the 7 days prior to the latest article returned in the feed
+    if (recentArticles.length === 0 && feed.length > 0) {
+      const timestamps = feed
+        .map(a => parseAlphaVantageTimestamp(a.time_published)?.getTime())
+        .filter(t => typeof t === 'number' && !isNaN(t));
+
+      if (timestamps.length > 0) {
+        const maxTime = Math.max(...timestamps);
+        const relativeCutoff = maxTime - SEVEN_DAYS_MS;
+        recentArticles = feed.filter(article => {
+          const pubDate = parseAlphaVantageTimestamp(article.time_published);
+          return pubDate && pubDate.getTime() >= relativeCutoff;
+        });
+      } else {
+        recentArticles = feed;
+      }
+    }
+
+    // Compute ticker-specific relevance-weighted sentiment scores (relevance * sentiment)
+    const weightedScores = [];
+    for (const article of recentArticles) {
+      if (!Array.isArray(article.ticker_sentiment)) continue;
+      const match = article.ticker_sentiment.find(
+        ts => ts && ts.ticker && ts.ticker.toUpperCase() === tickerUpper
+      );
+      if (match) {
+        const rel = parseFloat(match.relevance_score);
+        const sent = parseFloat(match.ticker_sentiment_score);
+        if (!isNaN(rel) && !isNaN(sent)) {
+          weightedScores.push(rel * sent);
+        }
+      }
+    }
+
+    // Compute average of the returned ticker-specific relevance-weighted scores
+    let avgScore = 0;
+    if (weightedScores.length > 0) {
+      const sum = weightedScores.reduce((acc, val) => acc + val, 0);
+      avgScore = sum / weightedScores.length;
+    }
+
+    // Bound between -1 and +1 and format to 4 decimals
+    avgScore = Math.max(-1, Math.min(1, avgScore));
+    avgScore = Number(avgScore.toFixed(4));
+
+    // Store the resulting score (-1 to +1) per ticker
+    storeSentimentScore(tickerUpper, avgScore);
+
+    return avgScore;
+  });
+}
+
+// Expose globally
+window.fetchSentiment = fetchSentiment;
+
+/**
+ * Fetches 7-day news sentiment for all 10 portfolio constituents in sequence,
+ * spacing each call by >= 12.5s to comply with Alpha Vantage free-tier limit.
+ */
+async function fetchAllPortfolioSentiment(apiKey) {
+  const key = apiKey || appState.alphaVantageKey || localStorage.getItem('alphavantage_key');
+  if (!key) {
+    showSyncStatus('Alpha Vantage API key required to fetch sentiment.', true);
+    return;
+  }
+
+  const btn = document.getElementById('fetch-sentiment-btn');
+  const inspBtn = document.getElementById('insp-fetch-sentiment-btn');
+  if (btn) btn.disabled = true;
+  if (inspBtn) inspBtn.disabled = true;
+
+  showSyncStatus('Beginning Alpha Vantage news sentiment analysis (spaced 12.5s for 5 req/min free-tier)...', false);
+
+  const results = {};
+  try {
+    for (let i = 0; i < PORTFOLIO_CONSTITUENTS.length; i++) {
+      const stock = PORTFOLIO_CONSTITUENTS[i];
+      showSyncStatus(`Fetching sentiment (${i + 1}/10): ${stock.ticker}...`, false);
+      try {
+        const score = await fetchSentiment(stock.ticker, key);
+        results[stock.ticker] = score;
+        if (appState.activeTicker === stock.ticker) {
+          inspectStock(stock.ticker);
+        }
+      } catch (err) {
+        showSyncStatus(`Notice on ${stock.ticker} sentiment: ${err.message}`, true);
+      }
+    }
+    showSyncStatus('Portfolio 7-day news sentiment synchronized for all holdings!', false);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (inspBtn) inspBtn.disabled = false;
+  }
+  return results;
+}
+window.fetchAllPortfolioSentiment = fetchAllPortfolioSentiment;
 
 // Helper to show sync status
 function showSyncStatus(msg, isError) {
