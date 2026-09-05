@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Infrastructure Quant Thesis • 10-Stock Portfolio Dashboard</title>
+  <title>GenAI Apple Q2 Finance Research Assistant</title>
+  <meta name="description" content="Portfolio dashboard for a fixed 10-stock AI-infrastructure quant thesis (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO) with Twelve Data, Alpha Vantage, and OpenRouter integrations." />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -12,35 +13,35 @@
     <div class="header-container">
       <div class="header-titles">
         <div class="header-badge-row">
-          <span class="badge-pill">Quant Strategy • 10-Stock Basket</span>
-          <span class="badge-pill badge-neutral">AI Infrastructure Thesis</span>
-          <span class="badge-pill badge-live" id="market-status-badge">Live Quotes Ready</span>
+          <span class="badge-pill">Quant Model • 10 Fixed Holdings</span>
+          <span class="badge-pill badge-neutral">Equal Weight (10% Benchmark)</span>
+          <span class="badge-pill badge-live" id="market-status-badge">Live Market Engine</span>
         </div>
-        <h1>AI-Infrastructure Quant Portfolio</h1>
-        <p class="subtitle">Systematic exposure across GPUs, Hyperscalers, Foundry, Custom Silicon, 800G Networking & Thermal Cooling</p>
+        <h1>10-Stock AI Portfolio Dashboard</h1>
+        <p class="subtitle">NVDA • AMD • TSM • MSFT • GOOGL • AMZN • META • ORCL • PLTR • AVGO (10.0% target weight each)</p>
       </div>
 
       <!-- Quick Portfolio Summary Stat Cards -->
       <div class="header-metrics">
         <div class="header-stat-card">
           <span class="stat-label">Basket 90D Return</span>
-          <span class="stat-value text-positive" id="portfolio-90d-return">+28.4%</span>
-          <span class="stat-sub">vs QQQ +14.2%</span>
+          <span class="stat-value text-positive" id="portfolio-90d-return">+29.8%</span>
+          <span class="stat-sub">vs SPY +12.4%</span>
         </div>
         <div class="header-stat-card">
           <span class="stat-label">Weighted Beta</span>
-          <span class="stat-value" id="portfolio-beta">1.38</span>
-          <span class="stat-sub">High Growth AI</span>
+          <span class="stat-value" id="portfolio-beta">1.46</span>
+          <span class="stat-sub">Growth & Momentum</span>
         </div>
         <div class="header-stat-card">
-          <span class="stat-label">AI CapEx Exposure</span>
-          <span class="stat-value" id="portfolio-capex">94.2%</span>
-          <span class="stat-sub">Tier-1 Pure Play</span>
+          <span class="stat-label">Holdings Count</span>
+          <span class="stat-value" id="portfolio-capex">10 Equities</span>
+          <span class="stat-sub">10.0% Weight Each</span>
         </div>
         <div class="header-stat-card">
           <span class="stat-label">Quant Health Score</span>
-          <span class="stat-value text-peach" id="portfolio-quant-score">91 / 100</span>
-          <span class="stat-sub">Strong Momentum</span>
+          <span class="stat-value text-peach" id="portfolio-quant-score">93 / 100</span>
+          <span class="stat-sub">High Quality & Momentum</span>
         </div>
       </div>
     </div>
@@ -48,80 +49,65 @@
 
   <!-- Main Content Layout -->
   <main class="app-main">
-    <!-- Left Column: Controls, API Keys & Basket Rebalance -->
+    <!-- Left Column: Controls & API Configuration -->
     <aside class="sidebar">
-      <!-- API Configuration Panel -->
+      <!-- Portfolio Configuration & API Key Panel -->
       <section class="panel" id="api-panel">
         <div class="panel-header">
-          <h3>API Keys & Market Sync</h3>
+          <h3>Portfolio API Setup</h3>
           <span class="status-dot active" title="LocalStorage Ready"></span>
         </div>
-        <p class="field-hint">Keys are saved locally in your browser (never transmitted or committed to GitHub).</p>
+        <p class="field-hint">Enter your market data and LLM keys. Keys are saved to browser localStorage.</p>
         
-        <form id="api-keys-form">
-          <label for="twelvedata-key">Twelve Data API Key</label>
-          <input id="twelvedata-key" name="twelvedata-key" type="password" placeholder="Twelve Data API Key" autocomplete="off" />
-          <p class="field-hint">8 req/min free plan. Get a free key at <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">twelvedata.com</a>.</p>
+        <form id="portfolio-setup-form">
+          <div class="form-group">
+            <label for="twelvedata-key">Twelve Data API Key</label>
+            <input id="twelvedata-key" name="twelvedata-key" type="password" placeholder="Twelve Data API Key" autocomplete="off" />
+            <p class="field-hint">Live price quotes & 90D time series (<a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">twelvedata.com</a>)</p>
+          </div>
 
-          <label for="openrouter-key">OpenRouter API Key</label>
-          <input id="openrouter-key" name="openrouter-key" type="password" placeholder="sk-or-... (optional for AI thesis)" autocomplete="off" />
-          <p class="field-hint">Access Claude 3.5 Sonnet / Gemini via <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>.</p>
+          <div class="form-group">
+            <label for="alphavantage-key">Alpha Vantage API Key</label>
+            <input id="alphavantage-key" name="alphavantage-key" type="password" placeholder="Alpha Vantage API Key" autocomplete="off" />
+            <p class="field-hint">Daily stock time series & quotes (<a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener">alphavantage.co</a>)</p>
+          </div>
 
-          <div class="button-row">
-            <button type="submit" id="save-keys-btn" class="primary-btn">Save Local Keys</button>
-            <button type="button" id="fetch-all-btn" class="secondary-btn">Sync Basket (10)</button>
+          <div class="form-group">
+            <label for="openrouter-key">OpenRouter API Key</label>
+            <input id="openrouter-key" name="openrouter-key" type="password" placeholder="sk-or-... (optional for AI research)" autocomplete="off" />
+            <p class="field-hint">Claude 3.5 Sonnet / Gemini LLM (<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a>)</p>
+          </div>
+
+          <div class="action-btn-wrap" style="margin-top: 0.5rem;">
+            <button type="button" id="load-portfolio-btn" class="primary-btn btn-load-portfolio">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Load Portfolio Dashboard
+            </button>
           </div>
           <div id="sync-status" class="sync-status-text"></div>
         </form>
       </section>
 
-      <!-- Quick Ticker Switcher -->
-      <section class="panel" id="ticker-selector-panel">
+      <!-- 10 Holdings Fixed Model Summary -->
+      <section class="panel" id="fixed-holdings-summary">
         <div class="panel-header">
-          <h3>10-Stock Basket Selector</h3>
-          <span class="layer-pill">10 Constituents</span>
+          <h3>Fixed Portfolio Holdings</h3>
+          <span class="badge-pill badge-peach">10 Stocks • 10% Each</span>
         </div>
-        <div class="ticker-btn-grid" id="ticker-btn-container">
-          <!-- Populated by main.js -->
-        </div>
-      </section>
-
-      <!-- Quant Thesis Architecture Overview -->
-      <section class="panel" id="quant-thesis-layers">
-        <div class="panel-header">
-          <h3>Thesis Architecture Layers</h3>
-        </div>
-        <div class="layer-breakdown">
-          <div class="layer-row">
-            <span class="layer-tag layer-compute">Compute & GPU</span>
-            <span class="layer-weight">18%</span>
-            <span class="layer-stocks">NVDA</span>
-          </div>
-          <div class="layer-row">
-            <span class="layer-tag layer-hyperscale">Hyperscalers</span>
-            <span class="layer-weight">47%</span>
-            <span class="layer-stocks">MSFT, GOOGL, AMZN, META</span>
-          </div>
-          <div class="layer-row">
-            <span class="layer-tag layer-foundry">Foundry & Fab</span>
-            <span class="layer-weight">10%</span>
-            <span class="layer-stocks">TSM</span>
-          </div>
-          <div class="layer-row">
-            <span class="layer-tag layer-silicon">Custom XPUs & ASICs</span>
-            <span class="layer-weight">14%</span>
-            <span class="layer-stocks">AVGO, MRVL</span>
-          </div>
-          <div class="layer-row">
-            <span class="layer-tag layer-network">High-Speed Fabric</span>
-            <span class="layer-weight">6%</span>
-            <span class="layer-stocks">ANET</span>
-          </div>
-          <div class="layer-row">
-            <span class="layer-tag layer-cooling">Thermal & Power</span>
-            <span class="layer-weight">5%</span>
-            <span class="layer-stocks">VRT</span>
-          </div>
+        <p class="field-hint">Constituents defined as fixed model array; weights default to equal 10.0% pending optimization.</p>
+        <div class="holdings-mini-grid">
+          <div class="holding-chip"><span class="chip-ticker">NVDA</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">AMD</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">TSM</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">MSFT</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">GOOGL</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">AMZN</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">META</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">ORCL</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">PLTR</span><span class="chip-weight">10%</span></div>
+          <div class="holding-chip"><span class="chip-ticker">AVGO</span><span class="chip-weight">10%</span></div>
         </div>
       </section>
     </aside>
@@ -141,19 +127,18 @@
         <div class="panel">
           <div class="panel-header-action">
             <div>
-              <h3>AI Infrastructure 10-Stock Matrix</h3>
-              <p class="panel-subtitle">Comprehensive quant tracking across price, 90D trajectory, target weight, and factor ratings</p>
+              <h3>10-Stock Portfolio Matrix</h3>
+              <p class="panel-subtitle">Fixed 10-holding basket tracking market price, 90D momentum trajectory, sector, and equal 10% weights</p>
             </div>
             <div class="table-filter-group">
-              <label for="layer-filter">Filter Layer:</label>
-              <select id="layer-filter" class="select-input">
-                <option value="ALL">All Layers (10)</option>
-                <option value="Compute">Compute & GPU</option>
-                <option value="Hyperscaler">Hyperscalers</option>
-                <option value="Foundry">Advanced Foundry</option>
-                <option value="Custom Silicon">Custom Silicon & XPUs</option>
-                <option value="Networking">Datacenter Fabric</option>
-                <option value="Thermal">Thermal & Power</option>
+              <label for="sector-filter">Filter Sector:</label>
+              <select id="sector-filter" class="select-input">
+                <option value="ALL">All Sectors (10)</option>
+                <option value="Semiconductors">Semiconductors (4)</option>
+                <option value="Software & Cloud">Software & Cloud (2)</option>
+                <option value="Internet & Cloud">Internet & Cloud (2)</option>
+                <option value="Digital Media & AI">Digital Media & AI (1)</option>
+                <option value="Enterprise AI Software">Enterprise AI Software (1)</option>
               </select>
             </div>
           </div>
@@ -164,11 +149,13 @@
               <thead>
                 <tr>
                   <th>Ticker</th>
-                  <th>Company & Thesis Role</th>
-                  <th>Layer</th>
-                  <th>Weight</th>
-                  <th>Price</th>
-                  <th>1D Chg</th>
+                  <th>Name</th>
+                  <th>Sector</th>
+                  <th>Weight %</th>
+                  <th>Live Price</th>
+                  <th>Day Change %</th>
+                  <th>20D Mom</th>
+                  <th>50D SMA</th>
                   <th>90D Trend</th>
                   <th>Quant Score</th>
                   <th>Action</th>
@@ -189,25 +176,39 @@
             <div class="stock-title-wrap">
               <div class="stock-badge-row">
                 <span class="badge-pill" id="insp-ticker">NVDA</span>
-                <span class="badge-pill badge-neutral" id="insp-layer">Accelerated Compute & Silicon</span>
-                <span class="badge-pill badge-peach" id="insp-weight">Weight: 18.0%</span>
+                <span class="badge-pill badge-neutral" id="insp-sector">Semiconductors</span>
+                <span class="badge-pill badge-peach" id="insp-weight">Weight: 10.0%</span>
               </div>
               <h2 id="insp-name">NVIDIA Corporation</h2>
-              <p class="panel-subtitle" id="insp-thesis-headline">Dominant datacenter GPU architecture, CUDA developer moat & Blackwell rack-scale integration.</p>
+              <p class="panel-subtitle" id="insp-thesis-headline">Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 rack scale.</p>
             </div>
             
             <div class="stock-price-block">
+              <div class="constituent-picker-wrap">
+                <label for="inspect-ticker-select">Switch Holding:</label>
+                <select id="inspect-ticker-select" class="select-input">
+                  <option value="NVDA">NVDA (10%) • NVIDIA</option>
+                  <option value="AMD">AMD (10%) • Advanced Micro Devices</option>
+                  <option value="TSM">TSM (10%) • Taiwan Semi</option>
+                  <option value="MSFT">MSFT (10%) • Microsoft</option>
+                  <option value="GOOGL">GOOGL (10%) • Alphabet</option>
+                  <option value="AMZN">AMZN (10%) • Amazon</option>
+                  <option value="META">META (10%) • Meta Platforms</option>
+                  <option value="ORCL">ORCL (10%) • Oracle</option>
+                  <option value="PLTR">PLTR (10%) • Palantir</option>
+                  <option value="AVGO">AVGO (10%) • Broadcom</option>
+                </select>
+              </div>
               <div class="current-price" id="insp-price">$128.50</div>
               <div class="price-change text-positive" id="insp-change">+3.42% Today</div>
-              <button type="button" id="insp-fetch-single-btn" class="secondary-btn btn-sm">Refresh via Twelve Data</button>
             </div>
           </div>
 
           <!-- Price & Volume 90-Day SVG Chart Container -->
           <div class="chart-container">
             <div class="chart-header">
-              <h4>90-Day Daily Close & Trendline</h4>
-              <span class="chart-range-label" id="chart-range-info">90 Trading Days • Twelve Data Time Series</span>
+              <h4>60-90 Day Daily Close & Trendline</h4>
+              <span class="chart-range-label" id="chart-range-info">Twelve Data Daily Closes • 50-Day SMA Overlay</span>
             </div>
             <div id="chart-svg-wrapper" class="chart-wrapper">
               <!-- SVG chart inserted here -->
@@ -217,16 +218,24 @@
           <!-- Quant Metrics & Detailed Breakdown -->
           <div class="quant-metrics-grid">
             <div class="metric-box">
+              <span class="metric-num text-positive" id="insp-momentum-20d">+12.4%</span>
+              <span class="metric-desc">20-Day Momentum</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-num text-positive" id="insp-sma-50">Above SMA50</span>
+              <span class="metric-desc" id="insp-sma-50-val">50-Day SMA: $122.40</span>
+            </div>
+            <div class="metric-box">
               <span class="metric-num text-positive" id="insp-momentum">96 / 100</span>
-              <span class="metric-desc">3M Momentum Factor</span>
+              <span class="metric-desc">Quant Factor Score</span>
             </div>
             <div class="metric-box">
               <span class="metric-num" id="insp-quality">92 / 100</span>
               <span class="metric-desc">Quality & ROIC Factor</span>
             </div>
             <div class="metric-box">
-              <span class="metric-num text-peach" id="insp-ai-exposure">99%</span>
-              <span class="metric-desc">AI Pure-Play Revenue</span>
+              <span class="metric-num text-peach" id="insp-ai-exposure">98%</span>
+              <span class="metric-desc">AI Workload Pure-Play</span>
             </div>
             <div class="metric-box">
               <span class="metric-num" id="insp-beta">1.82</span>
@@ -290,9 +299,9 @@
           <div class="panel-header-action">
             <div>
               <h3>Portfolio Factor Exposures & Target Rebalance</h3>
-              <p class="panel-subtitle">Review target allocation weights vs factor exposures across the 10-stock basket</p>
+              <p class="panel-subtitle">Review target allocation weights vs factor exposures across the fixed 10-holding basket</p>
             </div>
-            <button type="button" id="reset-weights-btn" class="secondary-btn btn-sm">Reset to Benchmark Weights</button>
+            <button type="button" id="reset-weights-btn" class="secondary-btn btn-sm">Reset to Equal Weights (10%)</button>
           </div>
 
           <div class="rebalance-grid">
@@ -302,7 +311,9 @@
                   <tr>
                     <th>Ticker</th>
                     <th>Target %</th>
-                    <th>Sub-Layer</th>
+                    <th>Sector</th>
+                    <th>20D Mom</th>
+                    <th>50D SMA</th>
                     <th>Current Weight</th>
                     <th>Drift</th>
                   </tr>
@@ -314,29 +325,41 @@
             </div>
 
             <div class="factor-summary-panel">
-              <h4>Factor Allocations & Exposure</h4>
+              <h4>Sector Allocations & Exposure</h4>
               <div class="factor-bar-group">
                 <div class="factor-label-row">
-                  <span>Hardware Compute (NVDA, TSM, AVGO, MRVL)</span>
-                  <strong>47%</strong>
+                  <span>Semiconductors (NVDA, AMD, TSM, AVGO)</span>
+                  <strong>40.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 47%; background: #0284c7;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 40%; background: #0284c7;"></div></div>
 
                 <div class="factor-label-row">
-                  <span>Hyperscale Cloud (MSFT, GOOGL, AMZN, META)</span>
-                  <strong>47%</strong>
+                  <span>Software & Cloud (MSFT, ORCL)</span>
+                  <strong>20.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 47%; background: #f4a261;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 20%; background: #f4a261;"></div></div>
 
                 <div class="factor-label-row">
-                  <span>Interconnect & Thermal (ANET, VRT)</span>
-                  <strong>11%</strong>
+                  <span>Internet & Cloud (GOOGL, AMZN)</span>
+                  <strong>20.0%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width: 11%; background: #10b981;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width: 20%; background: #0ea5e9;"></div></div>
+
+                <div class="factor-label-row">
+                  <span>Digital Media & AI (META)</span>
+                  <strong>10.0%</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 10%; background: #a855f7;"></div></div>
+
+                <div class="factor-label-row">
+                  <span>Enterprise AI Software (PLTR)</span>
+                  <strong>10.0%</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 10%; background: #10b981;"></div></div>
               </div>
 
               <div class="quote-box" style="margin-top: 1.5rem;">
-                <strong>Quant Thesis Rule:</strong> Cap hyperscaler weight at 50% max and ensure physical infrastructure (foundry, thermal cooling, and 800G optics) holds at least 25% to capture supply-chain bottleneck pricing power.
+                <strong>Quant Optimization Note:</strong> Benchmark weights are set to equal weight (10.0% per constituent, summing to 100.0%). Custom risk-parity or mean-variance optimized weights can be populated seamlessly into the fixed holding array.
               </div>
             </div>
           </div>

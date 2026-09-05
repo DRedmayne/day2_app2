@@ -1,98 +1,46 @@
-// AI Infrastructure Quant Thesis Dashboard • Main Application Logic
+// 10-Stock AI Portfolio Dashboard • Main Application Logic
+// Quant Strategy Constituents: NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO
 
-// 10-Stock Quant Portfolio Model Definition
+// Fixed portfolio of 10 holdings, defined as a constant array
+// Each constituent includes: ticker, name, sector, and weight (default equal 10% each: 0.10)
 const PORTFOLIO_CONSTITUENTS = [
   {
     ticker: 'NVDA',
     name: 'NVIDIA Corporation',
-    layer: 'Compute',
-    subLayer: 'Accelerated Compute & GPU Silicon',
-    targetWeight: 18.0,
+    sector: 'Semiconductors',
+    weight: 0.10,
     basePrice: 128.50,
     dailyChangePct: 3.42,
     beta: 1.82,
     momentumScore: 96,
     qualityScore: 94,
-    aiExposurePct: 99,
+    aiExposurePct: 98,
     quantScore: 95,
-    thesisHeadline: 'Dominant datacenter GPU architecture, CUDA developer lock-in & Blackwell rack-scale integration.',
-    thesisText: 'NVIDIA remains the foundational compute primitive of the AI era. Hyperscaler CapEx expansion directly translates to accelerated DGX/GB200 cluster orders. Software dominance via CUDA continues to prevent friction in model training and inference workloads.',
-    riskText: 'TSMC CoWoS packaging capacity constraints, high memory bandwidth (HBM3e/HBM4) pricing pressures, and hyperscaler in-house ASIC substitution (Google TPU, AWS Trainium).'
+    thesisHeadline: 'Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 NVL72 rack architectures.',
+    thesisText: 'NVIDIA commands unmatched pricing power and hyperscaler compute CapEx share. Software moat via CUDA and dense optical interconnects continue to anchor its position as the premier training and inference engine.',
+    riskText: 'TSMC CoWoS packaging throughput constraints, high memory bandwidth (HBM3e/4) pricing, and customer custom ASIC substitution.'
   },
   {
-    ticker: 'MSFT',
-    name: 'Microsoft Corporation',
-    layer: 'Hyperscaler',
-    subLayer: 'Hyperscale Cloud & Enterprise Copilot',
-    targetWeight: 14.0,
-    basePrice: 448.20,
-    dailyChangePct: 1.15,
-    beta: 1.18,
-    momentumScore: 88,
-    qualityScore: 96,
-    aiExposurePct: 82,
-    quantScore: 92,
-    thesisHeadline: 'Unsurpassed enterprise SaaS distribution, Azure OpenAI monopoly, and Maia custom AI accelerator co-design.',
-    thesisText: 'Microsoft commands the fastest revenue conversion of enterprise AI compute through Azure AI services and GitHub Copilot. Its capital capacity allows multi-gigawatt datacenter buildouts while maintaining premier free-cash-flow margins.',
-    riskText: 'Data center power interconnection queues, margin compression from frontier model training costs, and slower-than-projected corporate Copilot seat expansion.'
-  },
-  {
-    ticker: 'GOOGL',
-    name: 'Alphabet Inc.',
-    layer: 'Hyperscaler',
-    subLayer: 'Full-Stack TPU Compute & Gemini Foundation',
-    targetWeight: 12.0,
-    basePrice: 182.40,
-    dailyChangePct: 1.84,
-    beta: 1.22,
+    ticker: 'AMD',
+    name: 'Advanced Micro Devices, Inc.',
+    sector: 'Semiconductors',
+    weight: 0.10,
+    basePrice: 148.80,
+    dailyChangePct: 2.75,
+    beta: 1.68,
     momentumScore: 89,
-    qualityScore: 95,
+    qualityScore: 90,
     aiExposurePct: 85,
-    quantScore: 91,
-    thesisHeadline: 'Full-stack vertical integration: Proprietary TPU v5p/v6 pods, YouTube multimodal data, and Gemini models.',
-    thesisText: 'Alphabet is the only hyperscaler with a battle-tested internal silicon alternative (TPU) that materially reduces merchant GPU cost dependence. Google Cloud Platform (GCP) continues to accelerate as premier training ground for frontier AI startups.',
-    riskText: 'Traditional search ad monetization cannibalization from AI answer engines, regulatory antitrust scrutiny on distribution, and heavy CapEx commitments.'
-  },
-  {
-    ticker: 'AMZN',
-    name: 'Amazon.com Inc.',
-    layer: 'Hyperscaler',
-    subLayer: 'AWS Cloud & Custom Trainium Silicon',
-    targetWeight: 11.0,
-    basePrice: 186.75,
-    dailyChangePct: 2.05,
-    beta: 1.26,
-    momentumScore: 91,
-    qualityScore: 92,
-    aiExposurePct: 78,
-    quantScore: 89,
-    thesisHeadline: 'Leading cloud market share, Bedrock model garden, and cost-effective Trainium 2 / Inferentia custom ASICs.',
-    thesisText: 'AWS delivers the highest operating leverage to enterprise cloud transformation. With Bedrock aggregating leading model providers (Anthropic, Meta, Mistral), Amazon captures infrastructure spend agnostic to which specific frontier model wins.',
-    riskText: 'Heightened competition from Azure in enterprise generative AI migrations and supply bottlenecks for next-gen server chassis.'
-  },
-  {
-    ticker: 'META',
-    name: 'Meta Platforms Inc.',
-    layer: 'Hyperscaler',
-    subLayer: 'Open-Source Ecosystem & MTIA Cluster Scale',
-    targetWeight: 10.0,
-    basePrice: 512.60,
-    dailyChangePct: 2.45,
-    beta: 1.34,
-    momentumScore: 94,
-    qualityScore: 93,
-    aiExposurePct: 84,
-    quantScore: 93,
-    thesisHeadline: 'Llama foundation open-source standard, massive 100k+ GPU training clusters, and AI-driven ad conversion.',
-    thesisText: 'Meta uses open-source Llama to commoditize proprietary model layers while weaponizing custom AI recommendations across Instagram and Facebook. Meta Silicon (MTIA) offers a pathway to lowering inference unit economics across billions of daily users.',
-    riskText: 'Massive infrastructure CapEx without immediate direct subscription revenue, reliance on digital advertising macro resilience.'
+    quantScore: 90,
+    thesisHeadline: 'Primary merchant GPU alternative (MI300X/MI325X/MI350) and dominant datacenter x86 EPYC server CPU franchise.',
+    thesisText: 'AMD provides the only viable commercial alternative to NVIDIA GPUs for hyperscale AI cluster operators seeking supplier diversification. ROCm software maturation and competitive HBM capacities position AMD for high double-digit AI datacenter expansion.',
+    riskText: 'CUDA developer inertia in open-source model optimization, foundry allocation competition, and enterprise margin sensitivity.'
   },
   {
     ticker: 'TSM',
-    name: 'Taiwan Semiconductor Mfg.',
-    layer: 'Foundry',
-    subLayer: 'Advanced Node 3nm/2nm & CoWoS Packaging',
-    targetWeight: 10.0,
+    name: 'Taiwan Semiconductor Manufacturing Co.',
+    sector: 'Semiconductors',
+    weight: 0.10,
     basePrice: 174.90,
     dailyChangePct: 2.80,
     beta: 1.45,
@@ -100,16 +48,111 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 98,
     aiExposurePct: 92,
     quantScore: 96,
-    thesisHeadline: 'Monopoly supplier for all leading-edge AI silicon (NVDA, AMD, AAPL, Broadcom) with unmatched yield advantage.',
-    thesisText: 'TSMC is the ultimate pick-and-shovel bottleneck of the entire AI revolution. Whether NVIDIA GPUs, Google TPUs, or custom ASICs win, every single leading-edge die is fabricated and packaged in TSMC cleanrooms.',
-    riskText: 'Geopolitical concentration in Taiwan Strait, Arizona fab ramp costs, and advanced substrate supply chain choke points.'
+    thesisHeadline: 'Monopoly foundry for advanced 3nm/2nm nodes and CoWoS advanced packaging required by all AI silicon.',
+    thesisText: 'TSMC is the indispensable foundry fabricator behind NVIDIA, AMD, Apple, Broadcom, and hyperscaler custom ASICs. Without TSMC EUV yields and 2.5D/3D CoWoS packaging, frontier AI silicon cannot be produced at commercial scale.',
+    riskText: 'Geopolitical concentration in Taiwan Strait, overseas Arizona fab CapEx execution, and electricity/water utility infrastructure.'
+  },
+  {
+    ticker: 'MSFT',
+    name: 'Microsoft Corporation',
+    sector: 'Software & Cloud',
+    weight: 0.10,
+    basePrice: 448.20,
+    dailyChangePct: 1.15,
+    beta: 1.18,
+    momentumScore: 88,
+    qualityScore: 96,
+    aiExposurePct: 82,
+    quantScore: 92,
+    thesisHeadline: 'Enterprise cloud infrastructure leader via Azure AI, OpenAI partnership, and Copilot productivity distribution.',
+    thesisText: 'Microsoft commands premier enterprise SaaS distribution and cloud scale. Azure AI continues to capture enterprise generative AI model workloads, while Maia custom accelerator silicon provides internal margin optimization over time.',
+    riskText: 'Datacenter power interconnection delays, frontier model inference training costs, and slower enterprise Copilot conversion rates.'
+  },
+  {
+    ticker: 'GOOGL',
+    name: 'Alphabet Inc.',
+    sector: 'Internet & Cloud',
+    weight: 0.10,
+    basePrice: 182.40,
+    dailyChangePct: 1.84,
+    beta: 1.22,
+    momentumScore: 89,
+    qualityScore: 95,
+    aiExposurePct: 85,
+    quantScore: 91,
+    thesisHeadline: 'Full-stack vertical integration: Proprietary TPU silicon pods, YouTube multimodal data, and Gemini models.',
+    thesisText: 'Alphabet is uniquely insulated from third-party GPU margin pressure through 7+ generations of internal TPU development. Google Cloud Platform (GCP) serves as a top tier AI training hub while Gemini integrates across Search and Workspace.',
+    riskText: 'Traditional search ad monetization cannibalization by conversational AI engines, regulatory scrutiny, and heavy CapEx depreciation.'
+  },
+  {
+    ticker: 'AMZN',
+    name: 'Amazon.com, Inc.',
+    sector: 'Internet & Cloud',
+    weight: 0.10,
+    basePrice: 186.75,
+    dailyChangePct: 2.05,
+    beta: 1.26,
+    momentumScore: 91,
+    qualityScore: 92,
+    aiExposurePct: 78,
+    quantScore: 89,
+    thesisHeadline: 'AWS cloud infrastructure dominance, Bedrock multi-model orchestrator, and Trainium/Inferentia silicon.',
+    thesisText: 'AWS delivers unmatched enterprise cloud scale and cash flow generation. Amazon Bedrock provides model-agnostic flexibility across Anthropic, Meta, and proprietary LLMs, while Trainium 2 delivers cost-efficient training clusters.',
+    riskText: 'Intense cloud competition from Azure and Google Cloud, capital-intensive datacenter commitments, and logistics macro volatility.'
+  },
+  {
+    ticker: 'META',
+    name: 'Meta Platforms, Inc.',
+    sector: 'Digital Media & AI',
+    weight: 0.10,
+    basePrice: 512.60,
+    dailyChangePct: 2.45,
+    beta: 1.34,
+    momentumScore: 94,
+    qualityScore: 93,
+    aiExposurePct: 84,
+    quantScore: 93,
+    thesisHeadline: 'Open-source Llama model ecosystem anchor, 100k+ GPU infrastructure scale, and AI-accelerated ad monetization.',
+    thesisText: 'Meta leverages open-source foundation models to commoditize competitor software layers while aggressively deploying AI recommendation engines across billions of daily active users on Instagram, WhatsApp, and Facebook.',
+    riskText: 'High CapEx intensity without direct subscription revenue models, dependency on consumer digital ad spending, and regulatory hurdles.'
+  },
+  {
+    ticker: 'ORCL',
+    name: 'Oracle Corporation',
+    sector: 'Software & Cloud',
+    weight: 0.10,
+    basePrice: 139.20,
+    dailyChangePct: 3.15,
+    beta: 1.25,
+    momentumScore: 93,
+    qualityScore: 91,
+    aiExposurePct: 80,
+    quantScore: 92,
+    thesisHeadline: 'High-performance Gen2 OCI bare-metal GPU clusters, multicloud database partnerships, and sovereign AI deals.',
+    thesisText: 'Oracle Cloud Infrastructure (OCI) has become one of the most cost-effective and sought-after training grounds for frontier AI labs due to low-latency RDMA RoCE networking and aggressive multi-cloud integrations with Microsoft Azure and Google Cloud.',
+    riskText: 'Capital expenditure debt leverage, hardware delivery timelines, and intense pricing competition from larger hyperscalers.'
+  },
+  {
+    ticker: 'PLTR',
+    name: 'Palantir Technologies Inc.',
+    sector: 'Enterprise AI Software',
+    weight: 0.10,
+    basePrice: 32.40,
+    dailyChangePct: 4.80,
+    beta: 1.95,
+    momentumScore: 98,
+    qualityScore: 89,
+    aiExposurePct: 94,
+    quantScore: 94,
+    thesisHeadline: 'Dominant enterprise and defense AI operating system via AIP (Artificial Intelligence Platform) Bootcamps.',
+    thesisText: 'Palantir provides the critical enterprise middleware layer connecting unstructured LLMs to operational data pipelines and transactional workflows. AIP bootcamps demonstrate record enterprise conversion and expanding U.S. commercial revenue velocity.',
+    riskText: 'High valuation multiples, government contract procurement cycles, and scaling customer deployment engineering headcount.'
   },
   {
     ticker: 'AVGO',
     name: 'Broadcom Inc.',
-    layer: 'Custom Silicon',
-    subLayer: 'Custom AI ASICs & Tomahawk Fabric Silicon',
-    targetWeight: 9.0,
+    sector: 'Semiconductors',
+    weight: 0.10,
     basePrice: 168.30,
     dailyChangePct: 1.95,
     beta: 1.40,
@@ -117,102 +160,80 @@ const PORTFOLIO_CONSTITUENTS = [
     qualityScore: 91,
     aiExposurePct: 88,
     quantScore: 91,
-    thesisHeadline: 'Premier custom ASIC silicon design partner for Google/Meta and dominant Tomahawk Ethernet switching provider.',
-    thesisText: 'Broadcom is the critical link bridging custom compute with high-bandwidth datacenter networking. As hyperscalers design proprietary accelerators, Broadcom monetizes IP blocks and packaging, capturing double-digit billion AI revenue.',
-    riskText: 'Customer concentration across top 3 cloud titans and enterprise software integration friction (VMware).'
-  },
-  {
-    ticker: 'ANET',
-    name: 'Arista Networks Inc.',
-    layer: 'Networking',
-    subLayer: 'High-Speed 800G/1.6T AI Datacenter Fabric',
-    targetWeight: 6.0,
-    basePrice: 352.10,
-    dailyChangePct: 3.10,
-    beta: 1.35,
-    momentumScore: 93,
-    qualityScore: 94,
-    aiExposurePct: 86,
-    quantScore: 92,
-    thesisHeadline: 'Market leader in ultra-high-speed Ethernet switching for back-end GPU cluster connectivity.',
-    thesisText: 'AI clusters of 50,000+ GPUs require lossless, microsecond-latency network switching fabrics. Arista is the primary beneficiary of the industry shift from proprietary InfiniBand to Ultra Ethernet standards (800G and 1.6T).',
-    riskText: 'NVIDIA bundling InfiniBand and Quantum-X switches directly with GPU systems, and optical transceiver lead times.'
-  },
-  {
-    ticker: 'MRVL',
-    name: 'Marvell Technology Inc.',
-    layer: 'Custom Silicon',
-    subLayer: 'Electro-Optics DSPs & Interconnect Silicon',
-    targetWeight: 5.0,
-    basePrice: 78.40,
-    dailyChangePct: 4.15,
-    beta: 1.65,
-    momentumScore: 89,
-    qualityScore: 86,
-    aiExposurePct: 82,
-    quantScore: 87,
-    thesisHeadline: 'Leading optical DSPs (PAM4), Active Electrical Cables (AEC), and custom AI compute interconnects.',
-    thesisText: 'As GPU cluster sizes scale past single server racks, copper cable physics fail. Marvell optical DSPs enable high-speed optical connections connecting GPU racks across megawatts of datacenter floor space.',
-    riskText: 'Cyclical headwinds in carrier and enterprise networking segments offsetting cloud AI growth, and competition from Macom.'
-  },
-  {
-    ticker: 'VRT',
-    name: 'Vertiv Holdings Co.',
-    layer: 'Thermal',
-    subLayer: 'Direct-to-Chip Liquid Cooling & Power Management',
-    targetWeight: 5.0,
-    basePrice: 94.80,
-    dailyChangePct: 3.65,
-    beta: 1.70,
-    momentumScore: 97,
-    qualityScore: 88,
-    aiExposurePct: 90,
-    quantScore: 93,
-    thesisHeadline: 'Pure-play leader in datacenter power management, liquid cooling distribution units (CDUs), and thermal systems.',
-    thesisText: 'Next-generation AI racks draw 100kW+ per cabinet, exceeding air cooling physics. Vertiv is the premier partner for hyperscalers and co-location providers deploying direct-to-chip liquid cooling systems and critical power backup.',
-    riskText: 'Supply chain capacity for chillers and cooling pumps, execution risks in rapid production scaling, and utility grid interconnection delays.'
+    thesisHeadline: 'Premier custom AI ASIC silicon co-design partner for hyperscalers and dominant Tomahawk/Jericho network fabrics.',
+    thesisText: 'Broadcom enables top-tier hyperscalers (Google, Meta, ByteDance) to engineer custom AI accelerators while dominating high-bandwidth 800G/1.6T datacenter Ethernet switching, delivering double-digit billion recurring AI revenue.',
+    riskText: 'Customer concentration across top 3 hyperscaler accounts and enterprise software integration risk with VMware.'
   }
 ];
 
-// In-Memory State
+// Helper to format weight as percentage
+function formatWeight(w) {
+  if (typeof w !== 'number') return '10.0%';
+  const pct = w <= 1 ? w * 100 : w;
+  return `${pct.toFixed(1)}%`;
+}
+
+// In-Memory Application State
 const appState = {
   activeTicker: 'NVDA',
-  stockDataMap: {}, // Ticker -> { series: [...], latestPrice, dailyChangePct }
-  layerFilter: 'ALL',
+  stockDataMap: {}, // ticker -> { series: [...], latestPrice, dailyChangePct }
+  fetchingTickers: new Set(), // tickers currently queued/loading live quotes
+  isBatchFetching: false,
+  sectorFilter: 'ALL',
   aiPromptMode: 'basket-macro',
   twelveDataKey: '',
+  alphaVantageKey: '',
   openRouterKey: ''
 };
 
-// Initialization
+// Application Lifecycle Initialization
 document.addEventListener('DOMContentLoaded', () => {
   initStorageKeys();
   generateInitialSimulatedData();
-  renderSidebarTickerButtons();
   renderBasketTable();
   renderRebalanceTable();
+  updateHeaderMetrics();
   inspectStock(appState.activeTicker);
   setupEventHandlers();
+
+  // On page load (not just button click), if Twelve Data key is saved in localStorage,
+  // automatically fetch the latest price and day-change % for all 10 tickers
+  const savedTdKey = localStorage.getItem('twelvedata_key');
+  if (savedTdKey && savedTdKey.trim().length > 0) {
+    fetchAllHoldingsLiveQuotes(savedTdKey.trim());
+  }
 });
 
-// Load and persist API keys to LocalStorage
+// Load and persist Twelve Data, Alpha Vantage, and OpenRouter API keys to localStorage
 function initStorageKeys() {
   const tdInput = document.getElementById('twelvedata-key');
+  const avInput = document.getElementById('alphavantage-key');
   const orInput = document.getElementById('openrouter-key');
 
   const savedTd = localStorage.getItem('twelvedata_key') || '';
+  const savedAv = localStorage.getItem('alphavantage_key') || '';
   const savedOr = localStorage.getItem('openrouter_key') || '';
 
   appState.twelveDataKey = savedTd;
+  appState.alphaVantageKey = savedAv;
   appState.openRouterKey = savedOr;
 
   if (tdInput) tdInput.value = savedTd;
+  if (avInput) avInput.value = savedAv;
   if (orInput) orInput.value = savedOr;
 
+  // Real-time localStorage persistence on input typing
   if (tdInput) {
     tdInput.addEventListener('input', (e) => {
       appState.twelveDataKey = e.target.value.trim();
       localStorage.setItem('twelvedata_key', appState.twelveDataKey);
+    });
+  }
+
+  if (avInput) {
+    avInput.addEventListener('input', (e) => {
+      appState.alphaVantageKey = e.target.value.trim();
+      localStorage.setItem('alphavantage_key', appState.alphaVantageKey);
     });
   }
 
@@ -222,21 +243,107 @@ function initStorageKeys() {
       localStorage.setItem('openrouter_key', appState.openRouterKey);
     });
   }
+}
 
-  const form = document.getElementById('api-keys-form');
-  if (form) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const tdVal = tdInput ? tdInput.value.trim() : '';
-      const orVal = orInput ? orInput.value.trim() : '';
-      localStorage.setItem('twelvedata_key', tdVal);
-      localStorage.setItem('openrouter_key', orVal);
-      appState.twelveDataKey = tdVal;
-      appState.openRouterKey = orVal;
+// Single "Load Portfolio Dashboard" action
+async function handleLoadPortfolioDashboard() {
+  const tdInput = document.getElementById('twelvedata-key');
+  const avInput = document.getElementById('alphavantage-key');
+  const orInput = document.getElementById('openrouter-key');
 
-      showSyncStatus('API keys saved locally in browser!', false);
-    });
+  const tdKey = tdInput ? tdInput.value.trim() : '';
+  const avKey = avInput ? avInput.value.trim() : '';
+  const orKey = orInput ? orInput.value.trim() : '';
+
+  // Save all three keys to localStorage
+  localStorage.setItem('twelvedata_key', tdKey);
+  localStorage.setItem('alphavantage_key', avKey);
+  localStorage.setItem('openrouter_key', orKey);
+
+  appState.twelveDataKey = tdKey;
+  appState.alphaVantageKey = avKey;
+  appState.openRouterKey = orKey;
+
+  const loadBtn = document.getElementById('load-portfolio-btn');
+  if (loadBtn) {
+    loadBtn.disabled = true;
+    loadBtn.innerHTML = `
+      <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+      </svg>
+      Loading Portfolio...
+    `;
   }
+
+  try {
+    if (tdKey) {
+      // Stream live price and day-change % for all 10 holdings via /quote
+      await fetchAllHoldingsLiveQuotes(tdKey);
+    } else if (avKey) {
+      showSyncStatus('Alpha Vantage key detected. Syncing daily quotes...', false);
+      await fetchAllBasketAlphaVantage(avKey);
+    } else {
+      // Regenerate baseline realistic market series
+      generateInitialSimulatedData();
+      renderBasketTable();
+      inspectStock(appState.activeTicker);
+      updateHeaderMetrics();
+      showSyncStatus('Portfolio Loaded! Baseline quant models active for all 10 holdings (Add Twelve Data key for live quotes).', false);
+    }
+  } catch (err) {
+    showSyncStatus(`Notice: ${err.message}`, true);
+  } finally {
+    if (loadBtn) {
+      loadBtn.disabled = false;
+      loadBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        Load Portfolio Dashboard
+      `;
+    }
+  }
+}
+
+// Compute quantitative factors: 20-day momentum and 50-day simple moving average (SMA50)
+function computeQuantFactors(series, currentPrice) {
+  if (!series || !Array.isArray(series) || series.length === 0) {
+    return {
+      momentum20d: 0,
+      sma50: 0,
+      isAboveSma50: false,
+      close20DaysAgo: 0
+    };
+  }
+
+  const closes = series.map(s => s.close);
+  const n = closes.length;
+  const latestClose = (currentPrice !== undefined && !isNaN(currentPrice)) ? currentPrice : closes[n - 1];
+
+  // 20-day momentum: (% change from 20 trading days ago to latest close)
+  // 20 trading days prior to latest bar (index n - 1 - 20)
+  const idx20Ago = Math.max(0, n - 1 - 20);
+  const close20DaysAgo = closes[idx20Ago];
+  const momentum20d = close20DaysAgo > 0
+    ? Number((((latestClose - close20DaysAgo) / close20DaysAgo) * 100).toFixed(2))
+    : 0;
+
+  // 50-day simple moving average (SMA50)
+  const closes50 = closes.slice(-50);
+  const sma50 = closes50.length > 0
+    ? Number((closes50.reduce((sum, c) => sum + c, 0) / closes50.length).toFixed(2))
+    : latestClose;
+
+  // whether current price is above the 50-day simple moving average
+  const isAboveSma50 = latestClose > sma50;
+
+  return {
+    momentum20d,
+    sma50,
+    isAboveSma50,
+    close20DaysAgo: Number(close20DaysAgo.toFixed(2))
+  };
 }
 
 // Generate realistic baseline 90-day time series for all 10 constituents
@@ -244,26 +351,24 @@ function generateInitialSimulatedData() {
   const today = new Date();
   PORTFOLIO_CONSTITUENTS.forEach(stock => {
     const series = [];
-    let currentPrice = stock.basePrice * (1 - 0.22); // starting roughly 22% lower 90 days ago
+    let currentPrice = stock.basePrice * (1 - 0.23); // starting ~23% lower 90 days ago
 
     for (let i = 89; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
-      // Skip weekends roughly
       const dayOfWeek = d.getDay();
-      if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+      if (dayOfWeek === 0 || dayOfWeek === 6) continue; // skip weekends
 
       const dateStr = d.toISOString().split('T')[0];
-      // Random walk with positive upward drift matching stock momentum
-      const dailyDrift = (stock.momentumScore / 100) * 0.0035;
-      const volatility = 0.018 * stock.beta;
-      const changePct = (Math.random() - 0.48) * volatility + dailyDrift;
-      currentPrice = currentPrice * (1 + changePct);
+      const dailyDrift = (stock.momentumScore / 100) * 0.0036;
+      const volatility = 0.019 * stock.beta;
+      const changePct = (Math.random() - 0.47) * volatility + dailyDrift;
+      currentPrice = Math.max(1, currentPrice * (1 + changePct));
 
-      const high = currentPrice * (1 + Math.random() * 0.012);
-      const low = currentPrice * (1 - Math.random() * 0.012);
+      const high = currentPrice * (1 + Math.random() * 0.015);
+      const low = currentPrice * (1 - Math.random() * 0.015);
       const open = low + Math.random() * (high - low);
-      const volume = Math.floor(15000000 + Math.random() * 30000000);
+      const volume = Math.floor(18000000 + Math.random() * 32000000);
 
       series.push({
         date: dateStr,
@@ -275,20 +380,255 @@ function generateInitialSimulatedData() {
       });
     }
 
-    // Anchor latest close to stock.basePrice
     if (series.length > 0) {
       series[series.length - 1].close = stock.basePrice;
     }
 
+    const factors = computeQuantFactors(series, stock.basePrice);
+    stock.momentum20d = factors.momentum20d;
+    stock.sma50 = factors.sma50;
+    stock.isAboveSma50 = factors.isAboveSma50;
+    stock.close20DaysAgo = factors.close20DaysAgo;
+
     appState.stockDataMap[stock.ticker] = {
       series,
       latestPrice: stock.basePrice,
-      dailyChangePct: stock.dailyChangePct
+      dailyChangePct: stock.dailyChangePct,
+      momentum20d: factors.momentum20d,
+      sma50: factors.sma50,
+      isAboveSma50: factors.isAboveSma50,
+      close20DaysAgo: factors.close20DaysAgo
     };
   });
 }
 
-// Render the 10-Stock Matrix Table
+// Update Top Header Summary Metrics
+function updateHeaderMetrics() {
+  let weighted90dReturn = 0;
+  let weightedBeta = 0;
+  let weightedQuantScore = 0;
+
+  PORTFOLIO_CONSTITUENTS.forEach(stock => {
+    const data = appState.stockDataMap[stock.ticker];
+    const series = data ? data.series : [];
+    let stock90dReturn = 28.0;
+    if (series && series.length > 1) {
+      const first = series[0].close;
+      const last = series[series.length - 1].close;
+      stock90dReturn = ((last - first) / first) * 100;
+    }
+    const w = stock.weight || 0.10;
+    weighted90dReturn += stock90dReturn * w;
+    weightedBeta += stock.beta * w;
+    weightedQuantScore += stock.quantScore * w;
+  });
+
+  const returnEl = document.getElementById('portfolio-90d-return');
+  const betaEl = document.getElementById('portfolio-beta');
+  const quantScoreEl = document.getElementById('portfolio-quant-score');
+  const capexEl = document.getElementById('portfolio-capex');
+
+  if (returnEl) {
+    const isPos = weighted90dReturn >= 0;
+    returnEl.className = `stat-value ${isPos ? 'text-positive' : 'text-negative'}`;
+    returnEl.textContent = `${isPos ? '+' : ''}${weighted90dReturn.toFixed(1)}%`;
+  }
+  if (betaEl) betaEl.textContent = weightedBeta.toFixed(2);
+  if (quantScoreEl) quantScoreEl.textContent = `${Math.round(weightedQuantScore)} / 100`;
+  if (capexEl) capexEl.textContent = '10 Equities';
+}
+
+// Fetch 60 days of daily closes from Twelve Data (time_series endpoint, outputsize=60)
+// and compute: 20-day momentum (% change from 20 trading days ago to latest close)
+// and whether current price is above the 50-day simple moving average.
+async function fetchTimeSeriesData(ticker, apiKey) {
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(ticker)}&interval=1day&outputsize=60&apikey=${apiKey}`;
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Twelve Data HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (data.status === 'error' || data.code) {
+    throw new Error(data.message || `Twelve Data error for ${ticker}`);
+  }
+
+  if (!data.values || !Array.isArray(data.values) || data.values.length === 0) {
+    throw new Error(`No daily closes returned in time_series for ${ticker}`);
+  }
+
+  // Twelve Data returns values newest first (index 0 is latest trading day)
+  // Reverse so series is chronological (index 0 is oldest, last item is latest close)
+  const series = data.values.map(v => ({
+    date: v.datetime,
+    open: parseFloat(v.open),
+    high: parseFloat(v.high),
+    low: parseFloat(v.low),
+    close: parseFloat(v.close),
+    volume: parseInt(v.volume, 10) || 0
+  })).reverse();
+
+  const latestClose = series[series.length - 1].close;
+  let dailyChangePct = 0;
+  if (series.length >= 2) {
+    const prevClose = series[series.length - 2].close;
+    if (prevClose > 0) {
+      dailyChangePct = Number((((latestClose - prevClose) / prevClose) * 100).toFixed(2));
+    }
+  }
+
+  // Compute 20-day momentum & 50-day SMA factor signals
+  const factors = computeQuantFactors(series, latestClose);
+
+  return {
+    ticker,
+    series,
+    latestPrice: latestClose,
+    dailyChangePct,
+    momentum20d: factors.momentum20d,
+    sma50: factors.sma50,
+    isAboveSma50: factors.isAboveSma50,
+    close20DaysAgo: factors.close20DaysAgo
+  };
+}
+
+// Fetch Price Data using /quote (or /price) endpoint per ticker
+// Adapts the fetchPriceData pattern to lightweight /quote which returns latest price and day-change %
+async function fetchPriceData(ticker, apiKey) {
+  const url = `https://api.twelvedata.com/quote?symbol=${encodeURIComponent(ticker)}&apikey=${apiKey}`;
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Twelve Data HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (data.status === 'error') {
+    throw new Error(data.message || `Twelve Data quote error for ${ticker}`);
+  }
+
+  const rawPrice = data.close || data.price;
+  if (!rawPrice) {
+    throw new Error(`No price returned for ${ticker}`);
+  }
+  const price = parseFloat(rawPrice);
+
+  let changePct = 0;
+  if (data.percent_change !== undefined && data.percent_change !== null) {
+    changePct = parseFloat(data.percent_change);
+  } else if (data.previous_close) {
+    const prevClose = parseFloat(data.previous_close);
+    if (prevClose > 0) {
+      changePct = ((price - prevClose) / prevClose) * 100;
+    }
+  }
+
+  return {
+    ticker,
+    price,
+    changePct,
+    datetime: data.datetime,
+    currency: data.currency || 'USD'
+  };
+}
+
+// Auto-fetch 60 days of daily closes from Twelve Data (time_series endpoint, outputsize=60)
+// and compute: 20-day momentum and whether current price is above 50-day SMA for all 10 tickers
+// Spacing calls ~800ms apart to strictly respect Twelve Data's 8 req/min free tier limit
+async function fetchAllHoldingsLiveQuotes(apiKey) {
+  if (!apiKey) return;
+
+  appState.isBatchFetching = true;
+  appState.fetchingTickers = new Set(PORTFOLIO_CONSTITUENTS.map(s => s.ticker));
+
+  // Render initial loading skeletons across all 10 rows
+  renderBasketTable();
+  showSyncStatus(`Fetching 60 days of daily closes from Twelve Data (time_series, outputsize=60) with ~800ms pacing...`, false);
+
+  for (let i = 0; i < PORTFOLIO_CONSTITUENTS.length; i++) {
+    const stock = PORTFOLIO_CONSTITUENTS[i];
+    showSyncStatus(`Fetching 60-day closes (${i + 1}/10) for ${stock.ticker}...`, false);
+
+    try {
+      const result = await fetchTimeSeriesData(stock.ticker, apiKey);
+      if (result && result.series && result.series.length > 0) {
+        // Store both 20-day momentum and 50-day SMA status per ticker in appState.stockDataMap
+        appState.stockDataMap[stock.ticker] = {
+          series: result.series,
+          latestPrice: result.latestPrice,
+          dailyChangePct: result.dailyChangePct,
+          momentum20d: result.momentum20d,
+          sma50: result.sma50,
+          isAboveSma50: result.isAboveSma50,
+          close20DaysAgo: result.close20DaysAgo
+        };
+
+        // Also store on the constituent object
+        stock.momentum20d = result.momentum20d;
+        stock.sma50 = result.sma50;
+        stock.isAboveSma50 = result.isAboveSma50;
+        stock.close20DaysAgo = result.close20DaysAgo;
+      }
+    } catch (err) {
+      console.warn(`Time series error on ${stock.ticker}:`, err);
+      // Graceful fallback: try quote endpoint if time_series limit or network issue occurs
+      try {
+        const quote = await fetchPriceData(stock.ticker, apiKey);
+        if (quote && !isNaN(quote.price)) {
+          const existingData = appState.stockDataMap[stock.ticker] || {};
+          const series = existingData.series || [];
+          if (series.length > 0) {
+            series[series.length - 1].close = quote.price;
+          }
+          const factors = computeQuantFactors(series, quote.price);
+          appState.stockDataMap[stock.ticker] = {
+            series,
+            latestPrice: quote.price,
+            dailyChangePct: quote.changePct,
+            momentum20d: factors.momentum20d,
+            sma50: factors.sma50,
+            isAboveSma50: factors.isAboveSma50,
+            close20DaysAgo: factors.close20DaysAgo
+          };
+          stock.momentum20d = factors.momentum20d;
+          stock.sma50 = factors.sma50;
+          stock.isAboveSma50 = factors.isAboveSma50;
+        }
+      } catch (quoteErr) {
+        showSyncStatus(`Notice on ${stock.ticker}: ${err.message}. Retaining baseline series.`, true);
+      }
+    } finally {
+      // Remove from loading set and update the specific row with animation
+      appState.fetchingTickers.delete(stock.ticker);
+      updateBasketRow(stock.ticker, true);
+      updateHeaderMetrics();
+
+      if (stock.ticker === appState.activeTicker) {
+        inspectStock(stock.ticker);
+      }
+    }
+
+    // Respect Twelve Data's 8 requests/minute free tier limit by spacing calls ~800ms apart
+    if (i < PORTFOLIO_CONSTITUENTS.length - 1) {
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+
+  appState.isBatchFetching = false;
+  showSyncStatus(`Loaded 60-day closes, 20D momentum, and 50D SMA for all 10 portfolio holdings!`, false);
+
+  const badge = document.getElementById('market-status-badge');
+  if (badge) {
+    badge.textContent = 'Twelve Data 60D Synced';
+    badge.className = 'badge-pill badge-live';
+  }
+}
+
+// Render the 10-Stock Portfolio Matrix Table (Holdings Table)
+// Table Columns: Ticker, Name, Sector, Weight %, Live Price, Day Change %, 20D Mom, 50D SMA, 90D Trend, Quant Score, Action
 function renderBasketTable() {
   const tbody = document.getElementById('basket-table-body');
   if (!tbody) return;
@@ -296,8 +636,8 @@ function renderBasketTable() {
   tbody.innerHTML = '';
 
   const filtered = PORTFOLIO_CONSTITUENTS.filter(stock => {
-    if (appState.layerFilter === 'ALL') return true;
-    return stock.layer.toLowerCase().includes(appState.layerFilter.toLowerCase());
+    if (appState.sectorFilter === 'ALL') return true;
+    return stock.sector.toLowerCase() === appState.sectorFilter.toLowerCase();
   });
 
   filtered.forEach(stock => {
@@ -305,14 +645,24 @@ function renderBasketTable() {
     const latestPrice = data ? data.latestPrice : stock.basePrice;
     const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
     const isPos = chgPct >= 0;
+    const isLoading = appState.fetchingTickers.has(stock.ticker);
+
+    const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
+    const isMomPos = mom20 >= 0;
+    const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
+    const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
 
     const tr = document.createElement('tr');
+    tr.id = `row-${stock.ticker}`;
+    if (isLoading) {
+      tr.classList.add('row-loading');
+    }
     if (stock.ticker === appState.activeTicker) {
       tr.classList.add('selected-row');
     }
 
-    // Sparkline SVG (60px x 24px)
     const sparklineSvg = generateSparklineSvg(data ? data.series : [], isPos);
+    const sectorClass = getSectorClass(stock.sector);
 
     tr.innerHTML = `
       <td>
@@ -320,23 +670,43 @@ function renderBasketTable() {
       </td>
       <td>
         <div style="font-weight: 700; color: #0f172a;">${stock.name}</div>
-        <div style="font-size: 0.75rem; color: #64748b;">${stock.subLayer}</div>
+        <div style="font-size: 0.75rem; color: #64748b; max-width: 260px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+          ${stock.thesisHeadline}
+        </div>
       </td>
       <td>
-        <span class="layer-tag layer-${stock.layer.toLowerCase().replace(/\s+/g, '')}">${stock.layer}</span>
+        <span class="sector-tag ${sectorClass}">${stock.sector}</span>
       </td>
       <td>
-        <span style="font-weight: 700;">${stock.targetWeight.toFixed(1)}%</span>
+        <span style="font-weight: 700;">${formatWeight(stock.weight)}</span>
       </td>
       <td>
-        <span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>
+        ${isLoading ? '<div class="skeleton-box skeleton-price"></div>' : `<span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>`}
       </td>
       <td>
-        <span class="${isPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
-          ${isPos ? '+' : ''}${chgPct.toFixed(2)}%
-        </span>
+        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+          <span class="${isPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
+            ${isPos ? '+' : ''}${chgPct.toFixed(2)}%
+          </span>
+        `}
       </td>
-      <td>${sparklineSvg}</td>
+      <td>
+        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+          <span class="${isMomPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
+            ${isMomPos ? '+' : ''}${mom20.toFixed(2)}%
+          </span>
+        `}
+      </td>
+      <td>
+        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+          <span class="badge-pill ${isAbove ? 'badge-live' : 'badge-danger'}" style="font-size: 0.72rem; padding: 0.15rem 0.45rem;">
+            ${isAbove ? '▲ Above' : '▼ Below'} ($${smaVal.toFixed(1)})
+          </span>
+        `}
+      </td>
+      <td>
+        ${isLoading ? '<div class="skeleton-box skeleton-sparkline"></div>' : sparklineSvg}
+      </td>
       <td>
         <div style="display: flex; align-items: center; gap: 0.4rem;">
           <span style="font-weight: 800; color: #0284c7;">${stock.quantScore}</span>
@@ -350,16 +720,137 @@ function renderBasketTable() {
       </td>
     `;
 
-    tr.addEventListener('click', (e) => {
-      // Don't trigger twice if button clicked
+    tr.addEventListener('click', () => {
       inspectStock(stock.ticker);
     });
+
+    const btn = tr.querySelector('.inspect-btn');
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        inspectStock(stock.ticker);
+        switchTab('tab-inspector');
+      });
+    }
 
     tbody.appendChild(tr);
   });
 }
 
-// Generate Mini SVG Sparkline
+// Surgical single-row update to transition smoothly from skeleton to live data
+function updateBasketRow(ticker, wasJustLoaded) {
+  const tr = document.getElementById(`row-${ticker}`);
+  if (!tr) {
+    renderBasketTable();
+    return;
+  }
+
+  const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === ticker);
+  if (!stock) return;
+
+  const data = appState.stockDataMap[ticker];
+  const latestPrice = data ? data.latestPrice : stock.basePrice;
+  const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
+  const isPos = chgPct >= 0;
+  const isLoading = appState.fetchingTickers.has(ticker);
+
+  const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
+  const isMomPos = mom20 >= 0;
+  const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
+  const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
+
+  tr.className = '';
+  if (isLoading) {
+    tr.classList.add('row-loading');
+  } else if (wasJustLoaded) {
+    tr.classList.add('row-updated');
+  }
+  if (ticker === appState.activeTicker) {
+    tr.classList.add('selected-row');
+  }
+
+  const sparklineSvg = generateSparklineSvg(data ? data.series : [], isPos);
+  const sectorClass = getSectorClass(stock.sector);
+
+  tr.innerHTML = `
+    <td>
+      <span class="ticker-cell-sym">${stock.ticker}</span>
+    </td>
+    <td>
+      <div style="font-weight: 700; color: #0f172a;">${stock.name}</div>
+      <div style="font-size: 0.75rem; color: #64748b; max-width: 260px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+        ${stock.thesisHeadline}
+      </div>
+    </td>
+    <td>
+      <span class="sector-tag ${sectorClass}">${stock.sector}</span>
+    </td>
+    <td>
+      <span style="font-weight: 700;">${formatWeight(stock.weight)}</span>
+    </td>
+    <td>
+      ${isLoading ? '<div class="skeleton-box skeleton-price"></div>' : `<span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>`}
+    </td>
+    <td>
+      ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+        <span class="${isPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
+          ${isPos ? '+' : ''}${chgPct.toFixed(2)}%
+        </span>
+      `}
+    </td>
+    <td>
+      ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+        <span class="${isMomPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
+          ${isMomPos ? '+' : ''}${mom20.toFixed(2)}%
+        </span>
+      `}
+    </td>
+    <td>
+      ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
+        <span class="badge-pill ${isAbove ? 'badge-live' : 'badge-danger'}" style="font-size: 0.72rem; padding: 0.15rem 0.45rem;">
+          ${isAbove ? '▲ Above' : '▼ Below'} ($${smaVal.toFixed(1)})
+        </span>
+      `}
+    </td>
+    <td>
+      ${isLoading ? '<div class="skeleton-box skeleton-sparkline"></div>' : sparklineSvg}
+    </td>
+    <td>
+      <div style="display: flex; align-items: center; gap: 0.4rem;">
+        <span style="font-weight: 800; color: #0284c7;">${stock.quantScore}</span>
+        <div style="width: 40px; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
+          <div style="width: ${stock.quantScore}%; height: 100%; background: #0284c7;"></div>
+        </div>
+      </div>
+    </td>
+    <td>
+      <button type="button" class="secondary-btn btn-sm inspect-btn" data-ticker="${stock.ticker}">Inspect</button>
+    </td>
+  `;
+
+  tr.onclick = () => inspectStock(stock.ticker);
+  const btn = tr.querySelector('.inspect-btn');
+  if (btn) {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      inspectStock(stock.ticker);
+      switchTab('tab-inspector');
+    };
+  }
+}
+
+// Sector CSS Tag Class Helper
+function getSectorClass(sector) {
+  const norm = sector.toLowerCase().replace(/[^a-z]/g, '');
+  if (norm.includes('semiconductor')) return 'sector-semiconductors';
+  if (norm.includes('software')) return 'sector-softwarecloud';
+  if (norm.includes('internet')) return 'sector-internetcloud';
+  if (norm.includes('digital') || norm.includes('media')) return 'sector-digitalmedia';
+  if (norm.includes('enterprise')) return 'sector-enterpriseaisoftware';
+  return 'sector-semiconductors';
+}
+
+// Generate Mini SVG Sparkline (70px x 24px)
 function generateSparklineSvg(series, isPositive) {
   if (!series || series.length < 5) {
     return `<span style="font-size: 0.75rem; color: #94a3b8;">N/A</span>`;
@@ -383,55 +874,18 @@ function generateSparklineSvg(series, isPositive) {
 
   return `
     <svg class="sparkline-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-      <polyline fill="none" stroke="${strokeColor}" stroke-width="1.6" points="${points}" />
+      <polyline fill="none" stroke="${strokeColor}" stroke-width="1.6" stroke-linecap="round" points="${points}" />
     </svg>
   `;
 }
 
-// Render Sidebar Ticker Buttons
-function renderSidebarTickerButtons() {
-  const container = document.getElementById('ticker-btn-container');
-  if (!container) return;
-
-  container.innerHTML = '';
-  PORTFOLIO_CONSTITUENTS.forEach(stock => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `ticker-quick-btn ${stock.ticker === appState.activeTicker ? 'active' : ''}`;
-    btn.setAttribute('data-ticker', stock.ticker);
-
-    btn.innerHTML = `
-      <span class="btn-sym">${stock.ticker}</span>
-      <span class="btn-meta">${stock.targetWeight}% • ${stock.layer}</span>
-    `;
-
-    btn.addEventListener('click', () => {
-      inspectStock(stock.ticker);
-      // Also switch to inspector tab if on mobile
-      if (window.innerWidth < 900) {
-        switchTab('tab-inspector');
-      }
-    });
-
-    container.appendChild(btn);
-  });
-}
-
-// Inspect a Specific Stock Constituent
+// Inspect a Specific Stock Constituent in Tab 2
 function inspectStock(ticker) {
   appState.activeTicker = ticker;
   const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === ticker);
   if (!stock) return;
 
-  // Highlight table row and sidebar button
-  document.querySelectorAll('.ticker-quick-btn').forEach(btn => {
-    if (btn.getAttribute('data-ticker') === ticker) {
-      btn.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-    }
-  });
-
+  // Highlight table row
   document.querySelectorAll('#basket-table-body tr').forEach(row => {
     const tickerCell = row.querySelector('.ticker-cell-sym');
     if (tickerCell && tickerCell.textContent.trim() === ticker) {
@@ -441,6 +895,12 @@ function inspectStock(ticker) {
     }
   });
 
+  // Sync Constituent Dropdown
+  const selectEl = document.getElementById('inspect-ticker-select');
+  if (selectEl && selectEl.value !== ticker) {
+    selectEl.value = ticker;
+  }
+
   const data = appState.stockDataMap[ticker];
   const latestPrice = data ? data.latestPrice : stock.basePrice;
   const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
@@ -448,12 +908,15 @@ function inspectStock(ticker) {
 
   // Update Inspector elements
   const elTicker = document.getElementById('insp-ticker');
-  const elLayer = document.getElementById('insp-layer');
+  const elSector = document.getElementById('insp-sector');
   const elWeight = document.getElementById('insp-weight');
   const elName = document.getElementById('insp-name');
   const elHeadline = document.getElementById('insp-thesis-headline');
   const elPrice = document.getElementById('insp-price');
   const elChange = document.getElementById('insp-change');
+  const elMom20d = document.getElementById('insp-momentum-20d');
+  const elSma50 = document.getElementById('insp-sma-50');
+  const elSma50Val = document.getElementById('insp-sma-50-val');
   const elMom = document.getElementById('insp-momentum');
   const elQual = document.getElementById('insp-quality');
   const elAiExp = document.getElementById('insp-ai-exposure');
@@ -461,15 +924,30 @@ function inspectStock(ticker) {
   const elThesis = document.getElementById('insp-thesis-text');
   const elRisk = document.getElementById('insp-risk-text');
 
+  const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
+  const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
+  const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
+
   if (elTicker) elTicker.textContent = stock.ticker;
-  if (elLayer) elLayer.textContent = stock.layer + ' • ' + stock.subLayer;
-  if (elWeight) elWeight.textContent = `Target: ${stock.targetWeight}%`;
+  if (elSector) elSector.textContent = stock.sector;
+  if (elWeight) elWeight.textContent = `Weight: ${formatWeight(stock.weight)}`;
   if (elName) elName.textContent = stock.name;
   if (elHeadline) elHeadline.textContent = stock.thesisHeadline;
   if (elPrice) elPrice.textContent = `$${latestPrice.toFixed(2)}`;
   if (elChange) {
     elChange.className = `price-change ${isPos ? 'text-positive' : 'text-negative'}`;
     elChange.textContent = `${isPos ? '+' : ''}${chgPct.toFixed(2)}% Today`;
+  }
+  if (elMom20d) {
+    elMom20d.textContent = `${mom20 >= 0 ? '+' : ''}${mom20.toFixed(2)}%`;
+    elMom20d.className = `metric-num ${mom20 >= 0 ? 'text-positive' : 'text-negative'}`;
+  }
+  if (elSma50) {
+    elSma50.textContent = isAbove ? 'Above 50D SMA' : 'Below 50D SMA';
+    elSma50.className = `metric-num ${isAbove ? 'text-positive' : 'text-negative'}`;
+  }
+  if (elSma50Val) {
+    elSma50Val.textContent = `50D SMA: $${smaVal.toFixed(2)}`;
   }
   if (elMom) elMom.textContent = `${stock.momentumScore} / 100`;
   if (elQual) elQual.textContent = `${stock.qualityScore} / 100`;
@@ -478,11 +956,11 @@ function inspectStock(ticker) {
   if (elThesis) elThesis.textContent = stock.thesisText;
   if (elRisk) elRisk.textContent = stock.riskText;
 
-  // Render 90-Day Full SVG Chart
+  // Render 60-90 Day Full SVG Chart with 50-Day SMA Overlay
   renderStockSvgChart(data ? data.series : [], stock);
 }
 
-// Render Full 90-Day Interactive SVG Chart
+// Render Full 60-90 Day Interactive SVG Chart in Inspector with 50-Day SMA Overlay
 function renderStockSvgChart(series, stock) {
   const container = document.getElementById('chart-svg-wrapper');
   if (!container) return;
@@ -497,13 +975,13 @@ function renderStockSvgChart(series, stock) {
   const maxPrice = Math.max(...closes);
   const priceRange = (maxPrice - minPrice) || 1;
 
-  const w = container.clientWidth || 700;
+  const w = container.clientWidth || 720;
   const h = 240;
   const padding = { top: 20, right: 30, bottom: 30, left: 55 };
-  const innerW = w - padding.left - padding.right;
+  const innerW = Math.max(100, w - padding.left - padding.right);
   const innerH = h - padding.top - padding.bottom;
 
-  // Grid lines
+  // Horizontal Grid Lines & Y-Axis Labels
   const numGridLines = 4;
   let gridSvg = '';
   for (let i = 0; i <= numGridLines; i++) {
@@ -515,7 +993,7 @@ function renderStockSvgChart(series, stock) {
     `;
   }
 
-  // Dates labels (start, mid, end)
+  // Date Labels (First, Mid, Last)
   const firstDate = series[0].date;
   const midDate = series[Math.floor(series.length / 2)].date;
   const lastDate = series[series.length - 1].date;
@@ -526,7 +1004,7 @@ function renderStockSvgChart(series, stock) {
     <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#64748b">${lastDate}</text>
   `;
 
-  // Polyline coordinates
+  // Polyline Path Points for Price Series
   const points = series.map((s, idx) => {
     const x = padding.left + (idx / (series.length - 1)) * innerW;
     const y = padding.top + innerH - ((s.close - minPrice) / priceRange) * innerH;
@@ -534,13 +1012,36 @@ function renderStockSvgChart(series, stock) {
   });
 
   const pathStr = points.join(' ');
-
-  // Gradient area
   const areaPoints = `${padding.left},${padding.top + innerH} ${pathStr} ${padding.left + innerW},${padding.top + innerH}`;
+
+  // 50-Day Simple Moving Average (SMA50) dashed line overlay
+  let smaSvg = '';
+  if (series.length >= 50) {
+    const smaPoints = [];
+    for (let i = 49; i < series.length; i++) {
+      const slice50 = series.slice(i - 49, i + 1);
+      const sma = slice50.reduce((acc, c) => acc + c.close, 0) / 50;
+      const x = padding.left + (i / (series.length - 1)) * innerW;
+      const y = padding.top + innerH - ((sma - minPrice) / priceRange) * innerH;
+      smaPoints.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    if (smaPoints.length > 0) {
+      smaSvg = `<polyline fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
+    }
+  }
 
   const isUp = series[series.length - 1].close >= series[0].close;
   const primaryColor = isUp ? '#0284c7' : '#ea580c';
   const fillColor = isUp ? 'rgba(2, 132, 199, 0.12)' : 'rgba(234, 88, 12, 0.12)';
+
+  // Range info header update
+  const rangeInfo = document.getElementById('chart-range-info');
+  if (rangeInfo) {
+    const data = appState.stockDataMap[stock.ticker];
+    const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : stock.isAboveSma50;
+    const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : stock.sma50;
+    rangeInfo.textContent = `${series.length} Trading Days • 50D SMA: $${(smaVal || 0).toFixed(2)} (${isAbove ? 'Above SMA50' : 'Below SMA50'})`;
+  }
 
   container.innerHTML = `
     <svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
@@ -548,30 +1049,47 @@ function renderStockSvgChart(series, stock) {
       ${dateLabelsSvg}
       <polygon fill="${fillColor}" points="${areaPoints}" />
       <polyline fill="none" stroke="${primaryColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pathStr}" />
+      ${smaSvg}
     </svg>
   `;
 }
 
-// Render Rebalance & Factors Table
+// Render Rebalance & Factors Table (Tab 4)
 function renderRebalanceTable() {
   const tbody = document.getElementById('rebalance-tbody');
   if (!tbody) return;
 
   tbody.innerHTML = '';
   PORTFOLIO_CONSTITUENTS.forEach(stock => {
-    // Current weight simulation based on price momentum
-    const drift = ((stock.momentumScore - 90) * 0.05).toFixed(1);
-    const currentWeight = (stock.targetWeight + parseFloat(drift)).toFixed(1);
+    const targetPct = (stock.weight <= 1 ? stock.weight * 100 : stock.weight);
+    const driftVal = ((stock.momentumScore - 92) * 0.04);
+    const currentWeight = (targetPct + driftVal).toFixed(1);
+    const driftFormatted = (driftVal >= 0 ? '+' : '') + driftVal.toFixed(1);
+
+    const data = appState.stockDataMap[stock.ticker];
+    const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
+    const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
+    const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || 0);
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong>${stock.ticker}</strong></td>
-      <td>${stock.targetWeight.toFixed(1)}%</td>
-      <td><span style="font-size: 0.8rem; color: #475569;">${stock.layer}</span></td>
+      <td><strong>${targetPct.toFixed(1)}%</strong></td>
+      <td><span class="sector-tag ${getSectorClass(stock.sector)}">${stock.sector}</span></td>
+      <td>
+        <span class="${mom20 >= 0 ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
+          ${mom20 >= 0 ? '+' : ''}${mom20.toFixed(2)}%
+        </span>
+      </td>
+      <td>
+        <span class="badge-pill ${isAbove ? 'badge-live' : 'badge-danger'}" style="font-size: 0.72rem; padding: 0.15rem 0.45rem;">
+          ${isAbove ? '▲ Above' : '▼ Below'} ($${smaVal.toFixed(1)})
+        </span>
+      </td>
       <td>${currentWeight}%</td>
       <td>
-        <span class="${drift >= 0 ? 'text-positive' : 'text-negative'}">
-          ${drift >= 0 ? '+' : ''}${drift}%
+        <span class="${driftVal >= 0 ? 'text-positive' : 'text-negative'}">
+          ${driftFormatted}%
         </span>
       </td>
     `;
@@ -579,7 +1097,7 @@ function renderRebalanceTable() {
   });
 }
 
-// Tab Switching
+// Tab Switching Mechanism
 function switchTab(targetId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.dashboard-tab').forEach(s => s.classList.remove('active'));
@@ -593,7 +1111,7 @@ function switchTab(targetId) {
 
 // Setup Event Handlers
 function setupEventHandlers() {
-  // Tabs
+  // Navigation Tabs
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-target');
@@ -601,28 +1119,26 @@ function setupEventHandlers() {
     });
   });
 
-  // Layer filter
-  const layerFilter = document.getElementById('layer-filter');
-  if (layerFilter) {
-    layerFilter.addEventListener('change', (e) => {
-      appState.layerFilter = e.target.value;
+  // Single "Load Portfolio Dashboard" Button
+  const loadBtn = document.getElementById('load-portfolio-btn');
+  if (loadBtn) {
+    loadBtn.addEventListener('click', handleLoadPortfolioDashboard);
+  }
+
+  // Sector Filter on Tab 1
+  const sectorFilter = document.getElementById('sector-filter');
+  if (sectorFilter) {
+    sectorFilter.addEventListener('change', (e) => {
+      appState.sectorFilter = e.target.value;
       renderBasketTable();
     });
   }
 
-  // Refresh single stock via Twelve Data
-  const singleFetchBtn = document.getElementById('insp-fetch-single-btn');
-  if (singleFetchBtn) {
-    singleFetchBtn.addEventListener('click', async () => {
-      await fetchSingleStockLive(appState.activeTicker);
-    });
-  }
-
-  // Fetch all 10 stocks in basket
-  const fetchAllBtn = document.getElementById('fetch-all-btn');
-  if (fetchAllBtn) {
-    fetchAllBtn.addEventListener('click', async () => {
-      await fetchAllBasketLive();
+  // Constituent Dropdown on Tab 2
+  const selectEl = document.getElementById('inspect-ticker-select');
+  if (selectEl) {
+    selectEl.addEventListener('change', (e) => {
+      inspectStock(e.target.value);
     });
   }
 
@@ -638,21 +1154,19 @@ function setupEventHandlers() {
   // Generate AI Research Note
   const aiBtn = document.getElementById('generate-ai-note-btn');
   if (aiBtn) {
-    aiBtn.addEventListener('click', async () => {
-      await handleGenerateAiResearchNote();
-    });
+    aiBtn.addEventListener('click', handleGenerateAiResearchNote);
   }
 
-  // Reset Weights
+  // Reset Weights Button
   const resetBtn = document.getElementById('reset-weights-btn');
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       renderRebalanceTable();
-      showSyncStatus('Portfolio weights reset to benchmark targets.', false);
+      showSyncStatus('Portfolio weights reset to equal benchmark targets (10.0% each).', false);
     });
   }
 
-  // Window resize to redraw SVG chart responsively
+  // Responsive SVG Redraw on Window Resize
   window.addEventListener('resize', () => {
     const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === appState.activeTicker);
     if (stock) {
@@ -662,54 +1176,14 @@ function setupEventHandlers() {
   });
 }
 
-// Twelve Data Fetch Logic
-async function fetchSingleStockLive(ticker) {
-  const key = appState.twelveDataKey;
-  if (!key) {
-    showSyncStatus(`Twelve Data API key required for live feed. Using quant simulation for ${ticker}.`, true);
-    return;
-  }
-
-  showSyncStatus(`Fetching ${ticker} from Twelve Data...`, false);
-
-  try {
-    const series = await callTwelveDataApi(ticker, key);
-    if (series && series.length > 0) {
-      const latest = series[series.length - 1];
-      const prev = series[series.length - 2] || latest;
-      const chgPct = ((latest.close - prev.close) / prev.close) * 100;
-
-      appState.stockDataMap[ticker] = {
-        series,
-        latestPrice: latest.close,
-        dailyChangePct: chgPct
-      };
-
-      renderBasketTable();
-      inspectStock(ticker);
-      showSyncStatus(`Updated ${ticker} live from Twelve Data! ($${latest.close.toFixed(2)})`, false);
-    }
-  } catch (err) {
-    showSyncStatus(`Error fetching ${ticker}: ${err.message}`, true);
-  }
-}
-
-// Fetch all 10 stocks with rate-limit pacing (1 sec between calls to respect 8 req/min)
-async function fetchAllBasketLive() {
-  const key = appState.twelveDataKey;
-  if (!key) {
-    showSyncStatus(`Twelve Data API key required. High-frequency quant simulation active across all 10 stocks.`, true);
-    return;
-  }
-
-  showSyncStatus(`Starting batch sync across 10 stocks with rate-limit pacing...`, false);
-
+// Batch Sync via Alpha Vantage (if Twelve Data key is not provided)
+async function fetchAllBasketAlphaVantage(apiKey) {
   for (let i = 0; i < PORTFOLIO_CONSTITUENTS.length; i++) {
     const stock = PORTFOLIO_CONSTITUENTS[i];
-    showSyncStatus(`Syncing (${i + 1}/10) ${stock.ticker}...`, false);
+    showSyncStatus(`Alpha Vantage sync (${i + 1}/10): ${stock.ticker}...`, false);
 
     try {
-      const series = await callTwelveDataApi(stock.ticker, key);
+      const series = await callAlphaVantageApi(stock.ticker, apiKey);
       if (series && series.length > 0) {
         const latest = series[series.length - 1];
         const prev = series[series.length - 2] || latest;
@@ -722,11 +1196,10 @@ async function fetchAllBasketLive() {
         };
       }
     } catch (err) {
-      showSyncStatus(`Notice: Rate-limit or pause on ${stock.ticker}: ${err.message}`, true);
+      showSyncStatus(`Alpha Vantage notice on ${stock.ticker}: ${err.message}. Retaining baseline series.`, true);
       break;
     }
 
-    // Pacing pause between requests
     if (i < PORTFOLIO_CONSTITUENTS.length - 1) {
       await new Promise(r => setTimeout(r, 1200));
     }
@@ -734,39 +1207,44 @@ async function fetchAllBasketLive() {
 
   renderBasketTable();
   inspectStock(appState.activeTicker);
-  showSyncStatus(`Batch sync complete across AI Infrastructure basket!`, false);
+  updateHeaderMetrics();
+  showSyncStatus(`Alpha Vantage synchronization completed across portfolio!`, false);
 }
 
-// Twelve Data HTTP Call
-async function callTwelveDataApi(ticker, apiKey) {
-  const url = `https://api.twelvedata.com/time_series?symbol=${ticker}&interval=1day&outputsize=90&apikey=${apiKey}`;
+// Alpha Vantage HTTP Call
+async function callAlphaVantageApi(ticker, apiKey) {
+  const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${ticker}&apikey=${apiKey}`;
   const response = await fetch(url);
   const body = await response.text();
   let raw;
   try {
     raw = JSON.parse(body);
   } catch {
-    throw new Error('Invalid response from Twelve Data');
+    throw new Error('Invalid response from Alpha Vantage');
   }
 
-  if (raw && raw.status === 'error') {
-    throw new Error(raw.message || 'Twelve Data error');
+  if (raw && (raw['Error Message'] || raw['Note'] || raw['Information'])) {
+    throw new Error(raw['Error Message'] || raw['Note'] || raw['Information']);
   }
-  if (!response.ok) throw new Error('Failed to fetch from Twelve Data');
+  if (!response.ok) throw new Error('Failed to fetch from Alpha Vantage');
 
-  const values = raw.values ?? [];
-  if (!values.length) throw new Error(`No time series for ${ticker}`);
+  const timeSeries = raw['Time Series (Daily)'];
+  if (!timeSeries) throw new Error(`No daily series returned for ${ticker}`);
 
-  return values
-    .map(b => ({
-      date: b.datetime,
-      open: Number(b.open),
-      high: Number(b.high),
-      low: Number(b.low),
-      close: Number(b.close),
-      volume: Number(b.volume || 0)
-    }))
-    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  const dates = Object.keys(timeSeries).sort();
+  const recentDates = dates.slice(-90);
+
+  return recentDates.map(date => {
+    const entry = timeSeries[date];
+    return {
+      date,
+      open: Number(entry['1. open']),
+      high: Number(entry['2. high']),
+      low: Number(entry['3. low']),
+      close: Number(entry['4. close']),
+      volume: Number(entry['5. volume'] || 0)
+    };
+  });
 }
 
 // Helper to show sync status
@@ -787,22 +1265,19 @@ async function handleGenerateAiResearchNote() {
   outputArea.innerHTML = `
     <div style="padding: 2rem; text-align: center;">
       <div style="font-weight: 700; color: #0284c7; margin-bottom: 0.5rem;">Synthesizing Institutional Quant Equity Note...</div>
-      <div style="font-size: 0.85rem; color: #64748b;">Processing 10-stock factor exposures, supply bottlenecks, and hyperscaler CapEx metrics.</div>
+      <div style="font-size: 0.85rem; color: #64748b;">Processing 10-holding factor exposures, sector weights, and hyperscaler CapEx metrics.</div>
     </div>
   `;
 
-  // Switch to AI tab if not already there
   switchTab('tab-ai-synth');
 
   if (!apiKey) {
-    // Return high-conviction pre-compiled institutional quant note based on prompt mode
     setTimeout(() => {
       outputArea.innerHTML = getCompiledInstitutionalNote(appState.aiPromptMode, appState.activeTicker, customPrompt);
-    }, 700);
+    }, 600);
     return;
   }
 
-  // Construct prompt payload for OpenRouter
   const promptContext = buildPromptContext(appState.aiPromptMode, appState.activeTicker, customPrompt);
 
   try {
@@ -818,7 +1293,7 @@ async function handleGenerateAiResearchNote() {
         messages: [
           {
             role: 'system',
-            content: 'You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver precise, scannable research notes with bullet points, factor risks, and capital allocation assessments. Attribute metrics clearly and avoid generic filler.'
+            content: 'You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver precise, scannable research notes with bullet points, factor risks, and capital allocation assessments for a fixed 10-stock portfolio (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO) with equal 10% target weights.'
           },
           {
             role: 'user',
@@ -838,9 +1313,9 @@ async function handleGenerateAiResearchNote() {
 
   } catch (err) {
     outputArea.innerHTML = `
-      <div class="error" style="padding: 1rem;">
-        <strong>OpenRouter Generation Notice:</strong> ${err.message}
-        <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem;">Falling back to pre-compiled systematic quant note below:</p>
+      <div class="error" style="padding: 1rem; background: #fee2e2; border: 1px solid #fca5a5; border-radius: 8px; margin-bottom: 1rem;">
+        <strong>OpenRouter Notice:</strong> ${err.message}
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem;">Displaying pre-compiled systematic quant note below:</p>
       </div>
       ${getCompiledInstitutionalNote(appState.aiPromptMode, appState.activeTicker, customPrompt)}
     `;
@@ -850,34 +1325,34 @@ async function handleGenerateAiResearchNote() {
 // Build contextual prompt for OpenRouter
 function buildPromptContext(mode, activeTicker, customPrompt) {
   const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === activeTicker) || PORTFOLIO_CONSTITUENTS[0];
-  const basketSummary = PORTFOLIO_CONSTITUENTS.map(s => `${s.ticker} (${s.layer}, ${s.targetWeight}% wt)`).join(', ');
+  const basketSummary = PORTFOLIO_CONSTITUENTS.map(s => `${s.ticker} (${s.sector}, ${formatWeight(s.weight)})`).join(', ');
 
   if (customPrompt) {
-    return `Analyze this 10-stock AI Infrastructure basket: [${basketSummary}]. Address this specific inquiry: "${customPrompt}"`;
+    return `Analyze this 10-stock AI Infrastructure portfolio: [${basketSummary}]. Address this specific inquiry: "${customPrompt}"`;
   }
 
   switch (mode) {
     case 'basket-macro':
-      return `Draft an institutional quant equity research memo on our 10-Stock AI Infrastructure basket: [${basketSummary}]. 
+      return `Draft an institutional quant equity research memo on our 10-stock portfolio: [${basketSummary}]. 
 Cover: 
-1. CapEx sustainability across the 4 Hyperscalers (MSFT, GOOGL, AMZN, META) driving revenue to NVDA, TSM, and AVGO.
-2. Supply chain bottlenecks (CoWoS packaging, HBM3e/4 memory yields, 800G optics).
-3. Factor sensitivity: Valuation multiple vulnerability vs fundamental cash flow conversion.
-4. Actionable allocation recommendation.`;
+1. CapEx sustainability across the Hyperscalers (MSFT, GOOGL, AMZN, META) driving revenue to NVDA, AMD, TSM, and AVGO.
+2. Supply chain bottlenecks (CoWoS packaging, HBM3e/4 memory yields, custom ASIC substitution).
+3. Enterprise software adoption via ORCL and PLTR.
+4. Actionable rebalance and factor exposure recommendations under equal 10% weighting.`;
 
     case 'active-stock':
-      return `Draft a single-stock quantitative deep-dive on ${stock.name} (${stock.ticker}) within our AI Infrastructure strategy.
-Constituent parameters: Layer=${stock.layer}, Target Weight=${stock.targetWeight}%, Beta=${stock.beta}, Momentum=${stock.momentumScore}/100.
-Evaluate competitive moat (hardware/software/capacity), sensitivity to hyperscaler custom silicon, and key catalysts for the next 2 quarters.`;
+      return `Draft a single-stock quantitative deep-dive on ${stock.name} (${stock.ticker}) within our 10-stock portfolio.
+Parameters: Sector=${stock.sector}, Target Weight=${formatWeight(stock.weight)}, Beta=${stock.beta}, Momentum=${stock.momentumScore}/100.
+Evaluate competitive moat (hardware/software/capacity), sensitivity to hyperscaler custom silicon, and key catalysts for the upcoming quarters.`;
 
     case 'power-cooling':
-      return `Analyze the datacenter thermal cooling and electrical power grid constraints facing our AI infrastructure portfolio, specifically focusing on Vertiv (VRT) and hyperscaler cluster scale. Detail direct-to-chip liquid cooling demand vs air-cooling limits, utility substation delays, and how thermal infrastructure represents an inelastic pricing bottleneck.`;
+      return `Analyze the datacenter thermal cooling and electrical power grid constraints facing our 10-stock portfolio (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO). Detail liquid cooling demand, utility substation interconnection delays, and how physical infrastructure bottlenecks impact compute deployments.`;
 
     case 'rebalance-signal':
-      return `Evaluate systematic rebalance signals for our 10-stock AI basket [${basketSummary}]. Detail whether to trim high-momentum compute leaders (NVDA, TSM) into physical infrastructure bottlenecks (ANET 800G fabric, VRT cooling) and assess portfolio beta drift under volatile macro interest rate regimes.`;
+      return `Evaluate systematic rebalance signals for our 10-stock portfolio [${basketSummary}]. Detail whether to maintain equal 10% weighting or adjust for momentum and risk-parity across Semiconductors vs Enterprise Software.`;
 
     default:
-      return `Analyze the 10-Stock AI Infrastructure basket [${basketSummary}].`;
+      return `Analyze the 10-stock AI Infrastructure portfolio [${basketSummary}].`;
   }
 }
 
@@ -890,23 +1365,23 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
       <div class="note-container">
         <div class="badge-pill" style="margin-bottom: 0.5rem;">Constituent Quant Memo • ${stock.ticker}</div>
         <h3>${stock.name} (${stock.ticker}) — AI Infrastructure Deep-Dive</h3>
-        <p><strong>Sub-Layer:</strong> ${stock.subLayer} | <strong>Target Weight:</strong> ${stock.targetWeight}% | <strong>Beta:</strong> ${stock.beta}</p>
+        <p><strong>Sector:</strong> ${stock.sector} | <strong>Target Weight:</strong> ${formatWeight(stock.weight)} | <strong>Beta:</strong> ${stock.beta}</p>
         
         <h4>1. Core Quantitative & Architectural Thesis</h4>
         <ul>
           <li><strong>Fundamental Position:</strong> ${stock.thesisText}</li>
-          <li><strong>Factor Profile:</strong> Demonstrates elite Momentum (${stock.momentumScore}/100) and Quality (${stock.qualityScore}/100), with ${stock.aiExposurePct}% of marginal revenue directly tied to hyperscaler AI workload growth.</li>
-          <li><strong>Pricing Elasticity:</strong> High structural bargaining power due to technical lock-in and multi-quarter order backlogs.</li>
+          <li><strong>Factor Profile:</strong> Demonstrates high Momentum (${stock.momentumScore}/100) and Quality (${stock.qualityScore}/100), with ${stock.aiExposurePct}% of marginal revenue directly tied to hyperscaler AI workload growth.</li>
+          <li><strong>Pricing Power:</strong> Structural pricing defense backed by extensive technology moats and multi-quarter customer backlogs.</li>
         </ul>
 
         <h4>2. Bottlenecks & Operational Downside Scenarios</h4>
         <ul>
           <li>${stock.riskText}</li>
-          <li><strong>Valuation Vulnerability:</strong> Beta of ${stock.beta} exposes the position to rapid drawdowns during semiconductor inventory digestion cycles or broader market rate adjustments.</li>
+          <li><strong>Valuation Sensitivity:</strong> Beta of ${stock.beta} indicates sensitivity to broader semiconductor cycle digestion and macro interest rate adjustments.</li>
         </ul>
 
         <h4>3. Quant Rebalance Assessment</h4>
-        <p>Maintain current ${stock.targetWeight}% strategic weighting. Consider trailing stops on 20% tactical tranche if 90-day moving average deviates >18% above median trendline.</p>
+        <p>Maintain benchmark equal weight of ${formatWeight(stock.weight)}. Consider tactical bands of +/- 2.5% based on 90-day moving average divergence.</p>
       </div>
     `;
   }
@@ -914,52 +1389,48 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
   if (mode === 'power-cooling') {
     return `
       <div class="note-container">
-        <div class="badge-pill" style="margin-bottom: 0.5rem;">Thematic Bottleneck • Power & Liquid Cooling</div>
-        <h3>The AI Thermal Wall: Kilowatt Density & Physical Datacenter Limits</h3>
-        <p><strong>Primary Beneficiary:</strong> Vertiv Holdings (VRT, 5% Weight) | <strong>Exposed Hyperscalers:</strong> MSFT, META, AMZN, GOOGL</p>
+        <div class="badge-pill" style="margin-bottom: 0.5rem;">Thematic Bottleneck • Datacenter Density & Power</div>
+        <h3>The AI Kilowatt Wall: Power Constraints on the 10-Stock Portfolio</h3>
+        <p><strong>Exposed Hyperscalers:</strong> MSFT, META, AMZN, GOOGL, ORCL | <strong>Compute Engines:</strong> NVDA, AMD, TSM, AVGO</p>
 
-        <h4>1. The Rack Density Revolution (Air to Liquid Transition)</h4>
+        <h4>1. The Rack Density Transition</h4>
         <ul>
-          <li><strong>Power Density Trajectory:</strong> Traditional cloud servers consume 10–15 kW per rack. Next-gen GPU clusters (e.g., NVIDIA GB200 NVL72) require 100 kW to 130 kW per cabinet, completely breaching the physical thermodynamic capacity of conventional chilled air.</li>
-          <li><strong>Direct-to-Chip Mandate:</strong> Coolant Distribution Units (CDUs), secondary fluid loops, and liquid manifolds are transitioning from optional lab specs to mandatory baseline infrastructure.</li>
+          <li><strong>Power Density:</strong> Conventional cloud server cabinets drew 10–14 kW per rack. Next-gen AI clusters (e.g. GB200 NVL72) demand 100 kW to 130 kW per cabinet, making direct-to-chip liquid cooling mandatory.</li>
+          <li><strong>Substation Lead Times:</strong> Utility interconnection queues for large-scale 100MW+ campuses now average 3 to 5 years, prompting hyperscalers to secure dedicated power purchase agreements (nuclear and natural gas).</li>
         </ul>
 
-        <h4>2. Grid Interconnection as the Macro Chokepoint</h4>
+        <h4>2. Implications for the 10 Holdings</h4>
         <ul>
-          <li>U.S. and European utility interconnection waitlists currently span 36 to 60 months for 100MW+ campus connections.</li>
-          <li>Hyperscalers are increasingly contracting dedicated behind-the-meter nuclear and natural gas capacity to secure baseline power guarantees.</li>
+          <li>Hyperscalers with diversified geographic footprints and proprietary silicon (Google TPU, AWS Trainium) achieve superior power-per-token efficiency.</li>
+          <li>Oracle (OCI) and Microsoft Azure continue rapid buildouts with multi-cloud cluster interconnects to optimize utilization of existing power capacity.</li>
         </ul>
-
-        <h4>3. Portfolio Allocation Takeaway</h4>
-        <p>Thermal cooling and power distribution represent an inelastic cost center for hyperscalers—meaning Vertiv (VRT) retains exceptional gross margin defense even during semiconductor cycle pullbacks.</p>
       </div>
     `;
   }
 
-  // Default: Basket Macro
+  // Default: Basket Macro Note
   return `
     <div class="note-container">
       <div class="badge-pill" style="margin-bottom: 0.5rem;">Portfolio Strategy Memo • 10-Stock Basket</div>
-      <h3>Systematic Overview: The 10-Stock AI Infrastructure Quant Thesis</h3>
-      <p><strong>Aggregate Exposure:</strong> 18% Compute, 47% Hyperscaler Platforms, 10% Pure-Play Foundry, 14% Custom Silicon, 11% Fabric & Thermal</p>
+      <h3>Systematic Overview: 10-Stock AI Infrastructure Portfolio</h3>
+      <p><strong>Holdings:</strong> NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO | <strong>Weighting:</strong> Equal Weight 10.0% Each</p>
 
-      <h4>1. Hyperscaler CapEx Flywheel Validation</h4>
+      <h4>1. Hyperscaler CapEx Expansion</h4>
       <ul>
-        <li><strong>Capital Expenditure Run-Rate:</strong> Combined annual CapEx across MSFT, GOOGL, AMZN, and META approaches ~$200B+, with >65% directed specifically toward servers, accelerators, and datacenter construction.</li>
-        <li><strong>Revenue Monetization Gate:</strong> While consumer Copilot monetization scales steadily, cloud enterprise training contracts remain the primary near-term revenue driver for the infrastructure layer.</li>
+        <li><strong>Capital Expenditure Velocity:</strong> Aggregate annual CapEx across MSFT, GOOGL, AMZN, and META exceeds ~$200B, driving substantial top-line acceleration to merchant silicon (NVDA, AMD), foundry capacity (TSM), and custom ASIC networking (AVGO).</li>
+        <li><strong>Enterprise Software Monetization:</strong> Palantir (PLTR) and Oracle (ORCL) demonstrate expanding enterprise software deployment velocity, linking infrastructure CapEx to tangible business workflow ROI.</li>
       </ul>
 
-      <h4>2. Critical Physical Chokepoints (Where Pricing Power Resides)</h4>
+      <h4>2. Supply-Chain Bottlenecks & Pricing Power</h4>
       <ul>
-        <li><strong>TSMC CoWoS Packaging:</strong> Foundry capacity for advanced interposer packaging remains heavily subscribed into 2026/2027.</li>
-        <li><strong>High-Bandwidth Memory (HBM):</strong> Memory content per accelerator is increasing >50% per generation, driving component cost inflation.</li>
-        <li><strong>800G/1.6T Network Switching:</strong> Arista Networks (ANET) and Broadcom (AVGO) capture outsized margins as clusters migrate to low-latency Ultra Ethernet fabrics.</li>
+        <li><strong>TSMC CoWoS Advanced Packaging:</strong> 2.5D/3D interposer capacity remains fully booked into 2026/2027, preserving pricing power across advanced nodes.</li>
+        <li><strong>Networking & Fabric Silicon:</strong> Broadcom (AVGO) captures substantial margins as cluster fabrics scale to 800G and 1.6T Ethernet standards.</li>
       </ul>
 
-      <h4>3. Quantitative Risk & Positioning Guidelines</h4>
+      <h4>3. Quantitative Risk & Portfolio Construction Guidelines</h4>
       <ul>
-        <li><strong>Weighted Beta:</strong> 1.38 indicates heightened sensitivity to macro growth shocks; balanced by 47% allocation to fortress-balance-sheet cash flow engines (MSFT, GOOGL, AMZN, META).</li>
-        <li><strong>Rebalance Trigger:</strong> Trim compute silicon (NVDA/TSM) if basket weight exceeds 32%; reallocate surplus toward networking (ANET) and physical cooling (VRT).</li>
+        <li><strong>Weighted Beta:</strong> 1.46 reflects high growth and momentum characteristics, mitigated by equal 10% weighting across cash-flow generative hyperscalers and pure-play hardware suppliers.</li>
+        <li><strong>Benchmark Rebalancing:</strong> Maintain equal 10% weights pending customized optimization (mean-variance, risk parity, or maximum Sharpe ratio).</li>
       </ul>
     </div>
   `;
@@ -975,10 +1446,16 @@ function formatMarkdownToHtml(text) {
     .replace(/\*(.*?)\*/gim, '<em>$1</em>')
     .replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>');
 
-  // Wrap list items in <ul>
   html = html.replace(/(<li>.*<\/li>)/gims, '<ul>$1</ul>');
-  // Clean up duplicated <ul> tags
   html = html.replace(/<\/ul>\s*<ul>/gim, '');
 
   return `<div class="note-container">${html}</div>`;
 }
+
+// Expose public API functions and state on window for developer testing and verification
+window.fetchTimeSeriesData = fetchTimeSeriesData;
+window.fetchPriceData = fetchPriceData;
+window.computeQuantFactors = computeQuantFactors;
+window.fetchAllHoldingsLiveQuotes = fetchAllHoldingsLiveQuotes;
+window.PORTFOLIO_CONSTITUENTS = PORTFOLIO_CONSTITUENTS;
+window.appState = appState;
