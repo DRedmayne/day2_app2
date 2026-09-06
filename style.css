@@ -1173,8 +1173,8 @@ button {
 /* Metric Boxes Grid */
 .quant-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
   margin-bottom: 1.15rem;
 }
 
@@ -1182,7 +1182,7 @@ button {
   background: var(--color-panel-tint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 0.7rem 0.65rem;
+  padding: 0.85rem 0.75rem;
   text-align: center;
 }
 
@@ -1199,8 +1199,16 @@ button {
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
   display: block;
+}
+
+.metric-sub {
+  font-size: 0.625rem;
+  font-weight: 600;
+  display: block;
+  margin-top: 0.25rem;
+  letter-spacing: 0.04em;
 }
 
 /* Thesis Columns */

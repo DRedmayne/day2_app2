@@ -305,7 +305,7 @@ PORTFOLIO.forEach(stock => {
   stock.qualityScore = meta.qualityScore || 90;
   stock.aiExposurePct = meta.aiExposurePct || 80;
   stock.quantScore = meta.quantScore || 90;
-  stock.sentimentScore = meta.sentimentScore || 0.25;
+  stock.sentimentScore = null; // Do not synthesize fabricated numbers; null until fetched or cached
   stock.thesisHeadline = meta.thesisHeadline || '';
   stock.thesisText = meta.thesisText || '';
   stock.riskText = meta.riskText || '';
@@ -313,6 +313,26 @@ PORTFOLIO.forEach(stock => {
 
 // Alias for seamless backward compatibility across all portfolio references
 const PORTFOLIO_CONSTITUENTS = PORTFOLIO;
+
+// Helper to compute a signature fingerprint for the portfolio array
+function getPortfolioSignature() {
+  return `${PORTFOLIO.length}_` + PORTFOLIO.map(p => `${p.ticker}:${p.weight}`).join(',');
+}
+
+// Clears cached executive commentary if the portfolio array has changed
+function clearStaleCommentaryCache() {
+  try {
+    const currentSig = getPortfolioSignature();
+    const cachedSig = localStorage.getItem('executive_commentary_sig');
+    if (cachedSig && cachedSig !== currentSig) {
+      console.log('Portfolio configuration changed; clearing cached executive commentary.');
+      localStorage.removeItem('executive_commentary_cache');
+      localStorage.removeItem('executive_commentary_sig');
+    }
+  } catch (err) {
+    console.warn('Commentary cache invalidation error:', err);
+  }
+}
 
 // Helper to format weight as percentage
 function formatWeight(w) {
@@ -325,9 +345,11 @@ function formatWeight(w) {
 const appState = {
   activeTicker: 'ORCL',
   stockDataMap: {}, // ticker -> { series: [...], latestPrice, dailyChangePct }
-  sentimentScores: {}, // ticker -> average relevance-weighted sentiment score (-1 to +1)
+  sentimentScores: {}, // ticker -> average relevance-weighted sentiment score (-1 to +1) or null
+  sentimentCache: {}, // ticker -> { score: number, timestamp: number, dateStr: string }
+  sentimentStatus: {}, // ticker -> { isRateLimited: boolean, hasCache: boolean, message: string, dateStr?: string, score?: number }
   fetchingTickers: new Set(), // tickers currently queued/loading live quotes
-  rowErrors: {}, // ticker -> { priceError?: string, sentimentError?: string }
+  rowErrors: {}, // ticker -> { priceError?: string, sentimentError?: string, sentimentNotice?: string }
   isBatchFetching: false,
   sectorFilter: 'ALL',
   aiPromptMode: 'basket-macro',
@@ -338,6 +360,7 @@ const appState = {
 
 // Application Lifecycle Initialization
 document.addEventListener('DOMContentLoaded', () => {
+  clearStaleCommentaryCache();
   initStorageKeys();
   generateInitialSimulatedData();
   renderBasketTable();
@@ -345,10 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
   updateHeaderMetrics();
   inspectStock(appState.activeTicker);
   setupEventHandlers();
-  getResearchNote();
+  getResearchNote(); // Dynamically generates fresh commentary on page load
 
   // On page load (not just button click), if Twelve Data key is saved in localStorage,
-  // automatically fetch the latest price and day-change % for all 10 tickers
+  // automatically fetch the latest price and day-change % for all tickers
   const savedTdKey = localStorage.getItem('twelvedata_key');
   if (savedTdKey && savedTdKey.trim().length > 0) {
     fetchAllHoldingsLiveQuotes(savedTdKey.trim());
@@ -395,20 +418,23 @@ function initStorageKeys() {
     });
   }
 
-  // Load and hydrate persisted 7-day sentiment scores
+  // Load and hydrate persisted 7-day sentiment cache metadata and scores
   try {
+    const savedCache = JSON.parse(localStorage.getItem('sentiment_cache') || '{}');
+    appState.sentimentCache = savedCache;
     const savedSentiments = JSON.parse(localStorage.getItem('sentiment_scores') || '{}');
-    appState.sentimentScores = savedSentiments;
+
     PORTFOLIO_CONSTITUENTS.forEach(c => {
-      if (savedSentiments[c.ticker] !== undefined) {
+      const cached = savedCache[c.ticker];
+      if (cached && typeof cached.score === 'number') {
+        appState.sentimentScores[c.ticker] = cached.score;
+        c.sentimentScore = cached.score;
+      } else if (savedSentiments[c.ticker] !== undefined && typeof savedSentiments[c.ticker] === 'number') {
+        appState.sentimentScores[c.ticker] = savedSentiments[c.ticker];
         c.sentimentScore = savedSentiments[c.ticker];
       } else {
-        const single = localStorage.getItem(`sentiment_${c.ticker}`);
-        if (single !== null && !isNaN(parseFloat(single))) {
-          const val = parseFloat(single);
-          appState.sentimentScores[c.ticker] = val;
-          c.sentimentScore = val;
-        }
+        appState.sentimentScores[c.ticker] = null;
+        c.sentimentScore = null;
       }
     });
   } catch (e) {
@@ -450,19 +476,19 @@ async function handleLoadPortfolioDashboard() {
 
   try {
     if (tdKey) {
-      // Stream live price and day-change % for all 10 holdings via /quote
+      // Stream live price and day-change % for all holdings via /quote
       await fetchAllHoldingsLiveQuotes(tdKey);
     } else if (avKey) {
       showSyncStatus('Alpha Vantage key detected. Syncing daily quotes...', false);
       await fetchAllBasketAlphaVantage(avKey);
     } else {
-      // Regenerate baseline realistic market series
+      // Regenerate realistic market series
       generateInitialSimulatedData();
       renderBasketTable();
       inspectStock(appState.activeTicker);
       updateHeaderMetrics();
       getResearchNote();
-      showSyncStatus('Portfolio Loaded! Baseline quant models active for all 10 holdings (Add Twelve Data key for live quotes).', false);
+      showSyncStatus(`Portfolio Loaded! 17-holding risk-parity portfolio active (Add Twelve Data key for live quotes).`, false);
     }
   } catch (err) {
     showSyncStatus(`Notice: ${err.message}`, true);
@@ -519,7 +545,7 @@ function computeQuantFactors(series, currentPrice) {
   };
 }
 
-// Generate realistic baseline 90-day time series for all 10 constituents
+// Generate initial 90-day time series for all portfolio constituents
 function generateInitialSimulatedData() {
   const today = new Date();
   PORTFOLIO_CONSTITUENTS.forEach(stock => {
@@ -718,7 +744,7 @@ async function fetchPriceData(ticker, apiKey) {
 }
 
 // Auto-fetch 60 days of daily closes from Twelve Data (time_series endpoint, outputsize=60)
-// and compute: 20-day momentum and whether current price is above 50-day SMA for all 10 tickers
+// and compute: 20-day momentum and whether current price is above 50-day SMA for all portfolio tickers
 // Spacing calls ~800ms apart to strictly respect Twelve Data's 8 req/min free tier limit
 async function fetchAllHoldingsLiveQuotes(apiKey) {
   if (!apiKey) return;
@@ -726,13 +752,13 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
   appState.isBatchFetching = true;
   appState.fetchingTickers = new Set(PORTFOLIO_CONSTITUENTS.map(s => s.ticker));
 
-  // Render initial loading skeletons across all 10 rows
+  // Render initial loading skeletons across all rows
   renderBasketTable();
-  showSyncStatus(`Fetching 60 days of daily closes from Twelve Data (time_series, outputsize=60) with ~800ms pacing...`, false);
+  showSyncStatus(`Fetching 60 days of daily closes from Twelve Data (time_series, outputsize=60) for all ${PORTFOLIO_CONSTITUENTS.length} holdings with ~800ms pacing...`, false);
 
   for (let i = 0; i < PORTFOLIO_CONSTITUENTS.length; i++) {
     const stock = PORTFOLIO_CONSTITUENTS[i];
-    showSyncStatus(`Fetching 60-day closes (${i + 1}/10) for ${stock.ticker}...`, false);
+    showSyncStatus(`Fetching 60-day closes (${i + 1}/${PORTFOLIO_CONSTITUENTS.length}) for ${stock.ticker}...`, false);
 
     try {
       const result = await fetchTimeSeriesData(stock.ticker, apiKey);
@@ -797,7 +823,7 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
         const errMsg = quoteErr.message || err.message || 'Price quote fetch failed';
         appState.rowErrors[stock.ticker] = appState.rowErrors[stock.ticker] || {};
         appState.rowErrors[stock.ticker].priceError = errMsg;
-        showSyncStatus(`Notice on ${stock.ticker}: ${errMsg}. Retaining baseline series.`, true);
+        showSyncStatus(`Notice on ${stock.ticker}: ${errMsg}`, true);
       }
     } finally {
       // Remove from loading set and update the specific row with animation
@@ -817,7 +843,7 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
   }
 
   appState.isBatchFetching = false;
-  showSyncStatus(`Loaded 60-day closes, 20D momentum, and 50D SMA for all 10 portfolio holdings!`, false);
+  showSyncStatus(`Loaded 60-day closes, 20D momentum, and 50D SMA for all ${PORTFOLIO_CONSTITUENTS.length} portfolio holdings!`, false);
 
   const badge = document.getElementById('market-status-badge');
   if (badge) {
@@ -838,30 +864,36 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
  *
  * @param {number} momentum - Momentum percentage (e.g., 20-day momentum, such as 4.2)
  * @param {boolean} aboveSMA50 - True if current price is above the 50-day simple moving average
- * @param {number} sentiment - 7-day relevance-weighted news sentiment score (-1 to +1)
+ * @param {number|null} sentiment - 7-day relevance-weighted news sentiment score (-1 to +1) or null if unavailable
  * @returns {"Confirmed Buy" | "Bubble Risk" | "Neutral / Hold"} Signal classification
  */
 function classifySignal(momentum, aboveSMA50, sentiment) {
   const mom = typeof momentum === 'number' ? momentum : (parseFloat(momentum) || 0);
   const isAbove = Boolean(aboveSMA50);
-  const sent = typeof sentiment === 'number' ? sentiment : (parseFloat(sentiment) || 0);
+  const hasSent = sentiment !== null && sentiment !== undefined && !isNaN(sentiment);
+  const sent = hasSent ? (typeof sentiment === 'number' ? sentiment : (parseFloat(sentiment) || 0)) : null;
 
-  if (mom > 0 && isAbove && sent > 0) {
-    return 'Confirmed Buy';
-  }
-  if (sent > 0.3 && (mom <= 0 || !isAbove)) {
-    return 'Bubble Risk';
+  if (sent !== null) {
+    if (mom > 0 && isAbove && sent > 0) {
+      return 'Confirmed Buy';
+    }
+    if (sent > 0.3 && (mom <= 0 || !isAbove)) {
+      return 'Bubble Risk';
+    }
   }
   return 'Neutral / Hold';
 }
 
 /**
- * Formats a one-line tooltip explaining the signal classification (e.g. "momentum +4.2%, sentiment +0.41")
+ * Formats a one-line tooltip explaining the signal classification (e.g. "momentum +4.2%, above 50D SMA, sentiment +0.41")
  */
 function getSignalTooltip(momentum, aboveSMA50, sentiment) {
   const mom = typeof momentum === 'number' ? momentum : (parseFloat(momentum) || 0);
-  const sent = typeof sentiment === 'number' ? sentiment : (parseFloat(sentiment) || 0);
-  return `momentum ${mom >= 0 ? '+' : ''}${mom.toFixed(1)}%, sentiment ${sent >= 0 ? '+' : ''}${sent.toFixed(2)}`;
+  const hasSent = sentiment !== null && sentiment !== undefined && !isNaN(sentiment);
+  const sentStr = hasSent
+    ? `sentiment ${sentiment >= 0 ? '+' : ''}${Number(sentiment).toFixed(2)}`
+    : 'sentiment unavailable';
+  return `momentum ${mom >= 0 ? '+' : ''}${mom.toFixed(1)}%, ${aboveSMA50 ? 'above' : 'below'} 50D SMA, ${sentStr}`;
 }
 
 classifySignal.getTooltip = getSignalTooltip;
@@ -874,8 +906,7 @@ classifySignal.getBadgeClass = function(signal) {
 window.classifySignal = classifySignal;
 window.getSignalTooltip = getSignalTooltip;
 
-// Render the 10-Stock Portfolio Matrix Table (Holdings Table)
-// Table Columns: Ticker, Name, Sector, Weight %, Live Price, Day Change %, 20D Mom, 50D SMA, 90D Trend, Quant Score, Signal, Action
+// Render the Portfolio Matrix Table (Holdings Table)
 function renderBasketTable() {
   const tbody = document.getElementById('basket-table-body');
   if (!tbody) return;
@@ -941,9 +972,10 @@ function buildBasketRowContent(stock, data, isLoading) {
   const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
   const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
 
-  const sentScore = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
+  const rawSent = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
     ? appState.sentimentScores[stock.ticker]
-    : (stock.sentimentScore !== undefined ? stock.sentimentScore : 0);
+    : (stock.sentimentScore !== undefined ? stock.sentimentScore : null);
+  const sentScore = (rawSent !== null && rawSent !== undefined && !isNaN(rawSent)) ? rawSent : null;
   const signal = classifySignal(mom20, isAbove, sentScore);
   const signalBadgeClass = classifySignal.getBadgeClass(signal);
   const signalTooltip = getSignalTooltip(mom20, isAbove, sentScore);
@@ -958,7 +990,7 @@ function buildBasketRowContent(stock, data, isLoading) {
   const hasError = Boolean(priceError || sentimentError);
 
   const errorSummary = (priceError ? `Quote Error: ${priceError}. ` : '') +
-                       (sentimentError ? `Sentiment Error: ${sentimentError}. ` : '');
+                       (sentimentError ? `Sentiment Notice: ${sentimentError}. ` : '');
 
   // Live Price Cell with error state if quote fetch failed
   let priceCellHtml = '';
@@ -968,7 +1000,7 @@ function buildBasketRowContent(stock, data, isLoading) {
     priceCellHtml = `
       <div class="price-cell-with-error">
         <span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>
-        <span class="row-error-tag" title="Price quote error: ${escapeAttr(priceError)}. Displaying baseline quote.">
+        <span class="row-error-tag" title="${escapeAttr(priceError)}">
           Quote Failed
         </span>
       </div>`;
@@ -976,18 +1008,18 @@ function buildBasketRowContent(stock, data, isLoading) {
     priceCellHtml = `<span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>`;
   }
 
-  // Signal Cell with error state if sentiment fetch failed
+  // Signal Cell with error state if sentiment fetch failed or rate limited
   let signalCellHtml = '';
   if (isLoading) {
     signalCellHtml = '<div class="skeleton-box skeleton-badge"></div>';
   } else if (sentimentError) {
     signalCellHtml = `
       <div class="signal-cell-container">
-        <span class="badge-pill ${signalBadgeClass} signal-badge" title="${escapeAttr(signalTooltip)} (Sentiment fetch failed; baseline used)">
+        <span class="badge-pill ${signalBadgeClass} signal-badge" title="${escapeAttr(signalTooltip)}">
           ${signal}
         </span>
-        <span class="row-sentiment-error-tag" title="Sentiment fetch error: ${escapeAttr(sentimentError)}. Using baseline sentiment score.">
-          Sent. Failed
+        <span class="row-sentiment-error-tag" title="${escapeAttr(sentimentError)}">
+          Sent. Unavailable
         </span>
       </div>`;
   } else {
@@ -1168,7 +1200,7 @@ function inspectStock(ticker) {
   const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
   const isPos = chgPct >= 0;
 
-  // Update Inspector elements
+  // Update Inspector elements (only genuinely computed metrics)
   const elTicker = document.getElementById('insp-ticker');
   const elSector = document.getElementById('insp-sector');
   const elWeight = document.getElementById('insp-weight');
@@ -1179,10 +1211,6 @@ function inspectStock(ticker) {
   const elMom20d = document.getElementById('insp-momentum-20d');
   const elSma50 = document.getElementById('insp-sma-50');
   const elSma50Val = document.getElementById('insp-sma-50-val');
-  const elMom = document.getElementById('insp-momentum');
-  const elQual = document.getElementById('insp-quality');
-  const elAiExp = document.getElementById('insp-ai-exposure');
-  const elBeta = document.getElementById('insp-beta');
   const elThesis = document.getElementById('insp-thesis-text');
   const elRisk = document.getElementById('insp-risk-text');
 
@@ -1211,10 +1239,6 @@ function inspectStock(ticker) {
   if (elSma50Val) {
     elSma50Val.textContent = `50D SMA: $${smaVal.toFixed(2)}`;
   }
-  if (elMom) elMom.textContent = `${stock.momentumScore} / 100`;
-  if (elQual) elQual.textContent = `${stock.qualityScore} / 100`;
-  if (elAiExp) elAiExp.textContent = `${stock.aiExposurePct}%`;
-  if (elBeta) elBeta.textContent = `${stock.beta}`;
   if (elThesis) elThesis.textContent = stock.thesisText;
   if (elRisk) elRisk.textContent = stock.riskText;
 
@@ -1222,30 +1246,33 @@ function inspectStock(ticker) {
   const currentSentiment = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
     ? appState.sentimentScores[stock.ticker]
     : (stock.sentimentScore !== undefined ? stock.sentimentScore : null);
-  updateInspectorSentiment(currentSentiment);
+  updateInspectorSentiment(currentSentiment, stock.ticker);
 
   // Update Signal Badge in Inspector Header
   const elSignal = document.getElementById('insp-signal');
   if (elSignal) {
-    const sentVal = currentSentiment !== null && currentSentiment !== undefined ? currentSentiment : 0;
-    const signal = classifySignal(mom20, isAbove, sentVal);
+    const signal = classifySignal(mom20, isAbove, currentSentiment);
     const badgeClass = classifySignal.getBadgeClass(signal);
-    const tooltip = getSignalTooltip(mom20, isAbove, sentVal);
+    const tooltip = getSignalTooltip(mom20, isAbove, currentSentiment);
     elSignal.textContent = signal;
     elSignal.className = `badge-pill ${badgeClass}`;
     elSignal.title = tooltip;
   }
 
-  // Per-constituent error banner in inspector if price or sentiment fetch failed
+  // Per-constituent notice/error banner in inspector if price or sentiment notice
   const inspBanner = document.getElementById('insp-error-banner');
   const rowErr = (appState.rowErrors && appState.rowErrors[stock.ticker]) || null;
   if (inspBanner) {
-    if (rowErr && (rowErr.priceError || rowErr.sentimentError)) {
+    if (rowErr && (rowErr.priceError || rowErr.sentimentError || rowErr.sentimentNotice)) {
       const parts = [];
-      if (rowErr.priceError) parts.push(`Quote sync notice: ${rowErr.priceError}`);
-      if (rowErr.sentimentError) parts.push(`Sentiment sync notice: ${rowErr.sentimentError}`);
+      if (rowErr.priceError) parts.push(`Quote notice: ${rowErr.priceError}`);
+      if (rowErr.sentimentNotice) {
+        parts.push(rowErr.sentimentNotice);
+      } else if (rowErr.sentimentError) {
+        parts.push(rowErr.sentimentError);
+      }
       inspBanner.style.display = 'flex';
-      inspBanner.innerHTML = `<span style="font-size: 1rem;">⚠️</span> <div>${parts.join(' • ')} — Displaying baseline quantitative model estimates.</div>`;
+      inspBanner.innerHTML = `<span style="font-size: 1rem;">⚠️</span> <div>${parts.join(' • ')}</div>`;
     } else {
       inspBanner.style.display = 'none';
       inspBanner.innerHTML = '';
@@ -1728,7 +1755,7 @@ async function fetchAllBasketAlphaVantage(apiKey) {
         };
       }
     } catch (err) {
-      showSyncStatus(`Alpha Vantage notice on ${stock.ticker}: ${err.message}. Retaining baseline series.`, true);
+      showSyncStatus(`Alpha Vantage notice on ${stock.ticker}: ${err.message}.`, true);
       break;
     }
 
@@ -1838,15 +1865,33 @@ function parseAlphaVantageTimestamp(timeStr) {
 /**
  * Store sentiment score (-1 to +1) across in-memory state, constituents, and localStorage
  */
-function storeSentimentScore(ticker, score) {
+function storeSentimentScore(ticker, score, timestamp = Date.now()) {
   const tickerUpper = ticker.toUpperCase().trim();
   const clamped = Math.max(-1, Math.min(1, Number(score.toFixed(4))));
+  const dateStr = new Date(timestamp).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
 
   // 1. In-memory application state
   if (!appState.sentimentScores) {
     appState.sentimentScores = {};
   }
+  if (!appState.sentimentCache) {
+    appState.sentimentCache = {};
+  }
+  if (!appState.sentimentStatus) {
+    appState.sentimentStatus = {};
+  }
+
   appState.sentimentScores[tickerUpper] = clamped;
+  appState.sentimentCache[tickerUpper] = { score: clamped, timestamp, dateStr };
+  appState.sentimentStatus[tickerUpper] = {
+    isLive: true,
+    score: clamped,
+    dateStr
+  };
 
   // 2. Portfolio constituent record
   const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === tickerUpper);
@@ -1865,6 +1910,10 @@ function storeSentimentScore(ticker, score) {
     const stored = JSON.parse(localStorage.getItem('sentiment_scores') || '{}');
     stored[tickerUpper] = clamped;
     localStorage.setItem('sentiment_scores', JSON.stringify(stored));
+
+    const storedCache = JSON.parse(localStorage.getItem('sentiment_cache') || '{}');
+    storedCache[tickerUpper] = { score: clamped, timestamp, dateStr };
+    localStorage.setItem('sentiment_cache', JSON.stringify(storedCache));
   } catch (err) {
     console.warn('LocalStorage sentiment save warning:', err);
   }
@@ -1878,7 +1927,7 @@ function storeSentimentScore(ticker, score) {
   // 6. Refresh table row & Inspector UI
   updateBasketRow(tickerUpper, true);
   if (appState.activeTicker === tickerUpper) {
-    updateInspectorSentiment(clamped);
+    updateInspectorSentiment(clamped, tickerUpper);
     inspectStock(tickerUpper);
   }
 }
@@ -1886,16 +1935,48 @@ function storeSentimentScore(ticker, score) {
 /**
  * Updates the 7D News Sentiment metric box in the deep-dive inspector
  */
-function updateInspectorSentiment(score) {
+function updateInspectorSentiment(score, ticker) {
   const el = document.getElementById('insp-sentiment');
+  const subEl = document.getElementById('insp-sentiment-sub');
   if (!el) return;
+
+  const currentTicker = ticker || appState.activeTicker;
+  const status = appState.sentimentStatus?.[currentTicker];
+
   if (score !== null && score !== undefined && !isNaN(score)) {
     const num = Number(score);
-    el.textContent = `${num > 0 ? '+' : ''}${num.toFixed(2)}`;
-    el.className = `metric-num ${num > 0.05 ? 'text-positive' : (num < -0.05 ? 'text-negative' : '')}`;
+    if (status && status.isRateLimited && status.hasCache) {
+      el.textContent = `${num > 0 ? '+' : ''}${num.toFixed(2)}`;
+      el.className = `metric-num ${num > 0.05 ? 'text-positive' : (num < -0.05 ? 'text-negative' : '')}`;
+      el.title = `Sentiment unavailable — daily API limit reached. Showing cached data from ${status.dateStr}`;
+      if (subEl) {
+        subEl.textContent = `Cached (${status.dateStr})`;
+        subEl.title = status.message;
+        subEl.className = 'metric-sub text-amber';
+      }
+    } else {
+      el.textContent = `${num > 0 ? '+' : ''}${num.toFixed(2)}`;
+      el.className = `metric-num ${num > 0.05 ? 'text-positive' : (num < -0.05 ? 'text-negative' : '')}`;
+      el.title = '7-Day relevance-weighted news sentiment score';
+      if (subEl) {
+        subEl.textContent = '7D News Sentiment';
+        subEl.title = '';
+        subEl.className = 'metric-desc';
+      }
+    }
   } else {
-    el.textContent = '--';
-    el.className = 'metric-num';
+    // Genuinely unavailable
+    el.textContent = 'N/A';
+    el.className = 'metric-num text-muted';
+    const msg = status?.message || 'No cached sentiment available for this ticker today';
+    el.title = msg;
+    if (subEl) {
+      subEl.textContent = (status && status.isRateLimited)
+        ? 'API Limit (No Cache)'
+        : '7D News Sentiment (Unavailable)';
+      subEl.title = msg;
+      subEl.className = 'metric-sub text-amber';
+    }
   }
 }
 
@@ -1938,13 +2019,64 @@ async function fetchSentiment(ticker, apiKey) {
     if (data['Error Message']) {
       throw new Error(`Alpha Vantage error: ${data['Error Message']}`);
     }
-    const note = data['Note'] || data['Information'];
-    if (note && (note.toLowerCase().includes('rate limit') || note.toLowerCase().includes('call frequency'))) {
-      console.warn(`Alpha Vantage rate limit notice for ${tickerUpper}: ${note}`);
-      if (appState.sentimentScores && appState.sentimentScores[tickerUpper] !== undefined) {
-        return appState.sentimentScores[tickerUpper];
+
+    const note = data['Note'] || data['Information'] || data['message'];
+    const isRateLimited = (note && (
+      note.toLowerCase().includes('rate limit') ||
+      note.toLowerCase().includes('call frequency') ||
+      note.toLowerCase().includes('standard api call frequency') ||
+      note.toLowerCase().includes('thank you for using alpha vantage')
+    )) || response.status === 429;
+
+    if (isRateLimited) {
+      console.warn(`Alpha Vantage rate limit notice for ${tickerUpper}: ${note || 'HTTP 429'}`);
+      const cacheObj = appState.sentimentCache?.[tickerUpper] || (() => {
+        try {
+          const stored = JSON.parse(localStorage.getItem('sentiment_cache') || '{}');
+          return stored[tickerUpper] || null;
+        } catch { return null; }
+      })();
+
+      if (cacheObj && typeof cacheObj.score === 'number') {
+        const cachedDate = cacheObj.dateStr || new Date(cacheObj.timestamp).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+        const noticeMsg = `Sentiment unavailable — daily API limit reached. Showing cached data from ${cachedDate}`;
+        appState.sentimentScores[tickerUpper] = cacheObj.score;
+        appState.sentimentStatus[tickerUpper] = {
+          isRateLimited: true,
+          hasCache: true,
+          message: noticeMsg,
+          dateStr: cachedDate,
+          score: cacheObj.score
+        };
+        appState.rowErrors[tickerUpper] = appState.rowErrors[tickerUpper] || {};
+        appState.rowErrors[tickerUpper].sentimentNotice = noticeMsg;
+        delete appState.rowErrors[tickerUpper].sentimentError;
+
+        const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === tickerUpper);
+        if (stock) stock.sentimentScore = cacheObj.score;
+
+        return cacheObj.score;
+      } else {
+        const errorMsg = 'Sentiment unavailable — daily API limit reached. No cached sentiment available for this ticker today';
+        delete appState.sentimentScores[tickerUpper];
+        appState.sentimentStatus[tickerUpper] = {
+          isRateLimited: true,
+          hasCache: false,
+          message: errorMsg
+        };
+        appState.rowErrors[tickerUpper] = appState.rowErrors[tickerUpper] || {};
+        appState.rowErrors[tickerUpper].sentimentError = errorMsg;
+        delete appState.rowErrors[tickerUpper].sentimentNotice;
+
+        const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === tickerUpper);
+        if (stock) stock.sentimentScore = null;
+
+        throw new Error(errorMsg);
       }
-      throw new Error(`Alpha Vantage rate limit reached: ${note}`);
     }
 
     const feed = Array.isArray(data.feed) ? data.feed : [];
@@ -2016,7 +2148,7 @@ async function fetchSentiment(ticker, apiKey) {
 window.fetchSentiment = fetchSentiment;
 
 /**
- * Fetches 7-day news sentiment for all 10 portfolio constituents in sequence,
+ * Fetches 7-day news sentiment for all portfolio constituents in sequence,
  * spacing each call by >= 12.5s to comply with Alpha Vantage free-tier limit.
  */
 async function fetchAllPortfolioSentiment(apiKey) {
@@ -2031,17 +2163,17 @@ async function fetchAllPortfolioSentiment(apiKey) {
   if (btn) btn.disabled = true;
   if (inspBtn) inspBtn.disabled = true;
 
-  showSyncStatus('Beginning Alpha Vantage news sentiment analysis (spaced 12.5s for 5 req/min free-tier)...', false);
+  showSyncStatus(`Beginning Alpha Vantage news sentiment analysis for all ${PORTFOLIO_CONSTITUENTS.length} holdings (spaced 12.5s for 5 req/min free-tier)...`, false);
 
   const results = {};
   try {
     for (let i = 0; i < PORTFOLIO_CONSTITUENTS.length; i++) {
       const stock = PORTFOLIO_CONSTITUENTS[i];
-      showSyncStatus(`Fetching sentiment (${i + 1}/10): ${stock.ticker}...`, false);
+      showSyncStatus(`Fetching sentiment (${i + 1}/${PORTFOLIO_CONSTITUENTS.length}): ${stock.ticker}...`, false);
       try {
         const score = await fetchSentiment(stock.ticker, key);
         results[stock.ticker] = score;
-        if (appState.rowErrors[stock.ticker]) {
+        if (appState.rowErrors[stock.ticker] && !appState.rowErrors[stock.ticker].sentimentNotice) {
           delete appState.rowErrors[stock.ticker].sentimentError;
           if (Object.keys(appState.rowErrors[stock.ticker]).length === 0) {
             delete appState.rowErrors[stock.ticker];
@@ -2062,7 +2194,7 @@ async function fetchAllPortfolioSentiment(apiKey) {
         showSyncStatus(`Notice on ${stock.ticker} sentiment: ${errMsg}`, true);
       }
     }
-    showSyncStatus('Portfolio 7-day news sentiment synchronized for all holdings!', false);
+    showSyncStatus(`Portfolio 7-day news sentiment synchronized for all ${PORTFOLIO_CONSTITUENTS.length} holdings!`, false);
   } finally {
     if (btn) btn.disabled = false;
     if (inspBtn) inspBtn.disabled = false;
@@ -2085,10 +2217,28 @@ function showSyncStatus(msg, isError) {
 // ==========================================
 
 /**
- * Builds the quantitative JSON payload of all 10 portfolio constituents containing:
+ * Helper to compute portfolio sector distribution summary for LLM prompts and commentary
+ * @returns {string} e.g. "Semiconductors (34.0%), Cloud Hyperscalers (28.0%), Enterprise AI Software (38.0%)"
+ */
+function getPortfolioSectorSummary() {
+  const sectorWeights = {};
+  let totalWeight = 0;
+  PORTFOLIO_CONSTITUENTS.forEach(stock => {
+    const rawW = typeof stock.weight === 'number' ? stock.weight : (100 / PORTFOLIO_CONSTITUENTS.length);
+    const w = rawW > 1 ? rawW / 100 : rawW;
+    sectorWeights[stock.sector] = (sectorWeights[stock.sector] || 0) + w;
+    totalWeight += w;
+  });
+  return Object.entries(sectorWeights)
+    .map(([sector, wt]) => `${sector} (${((wt / (totalWeight || 1)) * 100).toFixed(1)}%)`)
+    .join(', ');
+}
+
+/**
+ * Builds the quantitative JSON payload of all portfolio constituents containing:
  * - weight, price, day change, momentum, sentiment, and signal classification
  *
- * @returns {Array<Object>} 10-holding quantitative state payload
+ * @returns {Array<Object>} Portfolio quantitative state payload
  */
 function buildPortfolioHoldingsPayload() {
   return PORTFOLIO_CONSTITUENTS.map(stock => {
@@ -2097,9 +2247,10 @@ function buildPortfolioHoldingsPayload() {
     const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
     const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
     const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
-    const sentiment = (typeof appState !== 'undefined' && appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
+    const rawSent = (typeof appState !== 'undefined' && appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
       ? appState.sentimentScores[stock.ticker]
-      : (stock.sentimentScore !== undefined ? stock.sentimentScore : 0);
+      : (stock.sentimentScore !== undefined ? stock.sentimentScore : null);
+    const sentiment = (rawSent !== null && rawSent !== undefined && !isNaN(rawSent)) ? rawSent : null;
     const signal = classifySignal(mom20, isAbove, sentiment);
 
     return {
@@ -2111,7 +2262,7 @@ function buildPortfolioHoldingsPayload() {
       dayChange: `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`,
       day_change: `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`,
       momentum: `${mom20 >= 0 ? '+' : ''}${mom20.toFixed(2)}%`,
-      sentiment: Number(sentiment.toFixed(2)),
+      sentiment: sentiment !== null ? Number(Number(sentiment).toFixed(2)) : 'N/A',
       signalClassification: signal,
       signal_classification: signal,
       signal: signal
@@ -2121,9 +2272,10 @@ function buildPortfolioHoldingsPayload() {
 
 /**
  * Portfolio-level Executive Commentary Generator.
- * Replaces single-stock research note with a portfolio-wide synthesis.
+ * Dynamically synthesizes the portfolio across all constituents using current weights,
+ * sector exposures, price changes, momentum, sentiment, and signals.
  * Sends OpenRouter (anthropic/claude-3.5-sonnet, max_tokens 2000, reasoning disabled)
- * a JSON payload of all 10 holdings with weight, price, day change, momentum, sentiment,
+ * a JSON payload of all holdings with weight, price, day change, momentum, sentiment,
  * and signal classification.
  * Prompts the model to write a 150-word executive commentary covering overall portfolio
  * positioning, and explicitly naming any holdings flagged as Bubble Risk.
@@ -2131,7 +2283,7 @@ function buildPortfolioHoldingsPayload() {
  * Displays the result in the "Executive Commentary" panel above the holdings table,
  * and returns the generated commentary text.
  *
- * @param {Array} [customHoldings=null] - Optional 10-holding payload override
+ * @param {Array} [customHoldings=null] - Optional holding payload override
  * @returns {Promise<string>} The generated executive commentary text
  */
 async function getResearchNote(customHoldings = null) {
@@ -2164,7 +2316,7 @@ async function getResearchNote(customHoldings = null) {
           <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
           <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
         </svg>
-        <span style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-secondary);">Synthesizing portfolio executive commentary via OpenRouter...</span>
+        <span style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-secondary);">Synthesizing portfolio executive commentary across ${holdingsPayload.length} holdings...</span>
       </div>
     `;
   }
@@ -2178,6 +2330,10 @@ async function getResearchNote(customHoldings = null) {
   const confirmedBuyItems = holdingsPayload.filter(h =>
     h.signalClassification === 'Confirmed Buy' || h.signal_classification === 'Confirmed Buy' || h.signal === 'Confirmed Buy'
   );
+
+  const numHoldings = holdingsPayload.length;
+  const sectorSummary = getPortfolioSectorSummary();
+  const tickerListStr = holdingsPayload.map(h => `${h.ticker} (${h.sector}, ${h.weight})`).join(', ');
 
   if (apiKey) {
     try {
@@ -2198,11 +2354,11 @@ async function getResearchNote(customHoldings = null) {
           messages: [
             {
               role: 'system',
-              content: 'You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver an authoritative 150-word executive commentary covering overall portfolio positioning based on the provided 10-holding JSON basket. You MUST explicitly name any holdings flagged as Bubble Risk (or explicitly confirm if zero holdings currently meet the Bubble Risk criteria) and analyze their sentiment vs momentum divergence. Maintain an institutional, concise tone under 175 words.'
+              content: `You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver an authoritative 150-word executive commentary covering overall portfolio positioning based on the provided ${numHoldings}-holding risk-parity JSON basket. Sector exposure: ${sectorSummary}. Holdings: ${tickerListStr}. You MUST explicitly name any holdings flagged as Bubble Risk (or explicitly confirm if zero holdings currently meet the Bubble Risk criteria) and analyze their sentiment vs momentum divergence. Maintain an institutional, concise tone under 175 words.`
             },
             {
               role: 'user',
-              content: `Here is the current quantitative state of our 10-holding AI infrastructure portfolio in JSON format:\n\n${JSON.stringify(holdingsPayload, null, 2)}\n\nPlease write a 150-word executive commentary covering overall portfolio positioning, sector momentum, and explicitly naming any holdings flagged as Bubble Risk.`
+              content: `Here is the current quantitative state of our ${numHoldings}-holding AI infrastructure risk-parity portfolio in JSON format:\n\n${JSON.stringify(holdingsPayload, null, 2)}\n\nPlease write a 150-word executive commentary covering overall portfolio positioning, sector momentum across ${sectorSummary}, and explicitly naming any holdings flagged as Bubble Risk.`
             }
           ]
         })
@@ -2222,11 +2378,20 @@ async function getResearchNote(customHoldings = null) {
       }
     } catch (err) {
       console.warn('OpenRouter API call failed, falling back to quantitative portfolio synthesis:', err.message);
-      commentaryText = generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems, `OpenRouter API Notice: ${err.message}`);
+      commentaryText = generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems, `OpenRouter Notice: ${err.message}`);
     }
   } else {
-    // Generate dynamic quantitative synthesis directly from current 10-holding data
+    // Generate dynamic quantitative synthesis directly from current holding data
     commentaryText = generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems);
+  }
+
+  // Persist commentary in localStorage with signature so changes invalidate it
+  try {
+    localStorage.setItem('executive_commentary', commentaryText);
+    localStorage.setItem('executive_commentary_sig', getPortfolioSignature());
+    localStorage.setItem('executive_commentary_timestamp', Date.now().toString());
+  } catch (err) {
+    console.warn('LocalStorage commentary save warning:', err);
   }
 
   // Update DOM elements
@@ -2268,32 +2433,34 @@ async function getResearchNote(customHoldings = null) {
 }
 
 /**
- * Generates dynamic ~150-word executive commentary across the 10 holdings
+ * Generates dynamic ~150-word executive commentary across the current portfolio holdings
  * explicitly naming any holdings flagged as Bubble Risk and analyzing overall positioning.
  */
 function generateDynamicPortfolioCommentary(holdingsPayload, bubbleRiskItems, confirmedBuyItems, noticeMsg = '') {
-  const avgDayChange = (holdingsPayload.reduce((sum, h) => sum + (parseFloat(h.dayChange) || 0), 0) / holdingsPayload.length).toFixed(2);
-  const avgMom = (holdingsPayload.reduce((sum, h) => sum + (parseFloat(h.momentum) || 0), 0) / holdingsPayload.length).toFixed(2);
+  const numHoldings = holdingsPayload.length;
+  const avgDayChange = (holdingsPayload.reduce((sum, h) => sum + (parseFloat(h.dayChange) || 0), 0) / (numHoldings || 1)).toFixed(2);
+  const avgMom = (holdingsPayload.reduce((sum, h) => sum + (parseFloat(h.momentum) || 0), 0) / (numHoldings || 1)).toFixed(2);
+  const sectorSummary = getPortfolioSectorSummary();
 
   let bubbleRiskSection = '';
   if (bubbleRiskItems.length > 0) {
     const names = bubbleRiskItems.map(h => `<span class="bubble-risk-tag">${h.ticker} (${h.name})</span>`).join(', ');
     bubbleRiskSection = `Tactical caution is explicitly warranted on ${names}, flagged under a <strong>Bubble Risk</strong> classification due to elevated 7-day sentiment exceeding underlying price momentum and moving average confirmation.`;
   } else {
-    bubbleRiskSection = `Currently, zero constituents breach the <strong>Bubble Risk</strong> threshold; underlying price momentum across Semiconductor and Hyperscaler compute nodes remains in technical alignment with prevailing sentiment.`;
+    bubbleRiskSection = `Currently, zero constituents breach the <strong>Bubble Risk</strong> threshold; underlying price momentum across Semiconductors and Hyperscalers remains in technical alignment with prevailing sentiment.`;
   }
 
   const buySection = confirmedBuyItems.length > 0
-    ? `Leadership continues to be anchored by <strong>Confirmed Buy</strong> signals in ${confirmedBuyItems.slice(0, 4).map(h => `<span class="confirmed-buy-tag">${h.ticker}</span>`).join(', ')}, supported by positive 20-day momentum and firm positioning above respective 50-day moving averages.`
+    ? `Leadership continues to be anchored by <strong>Confirmed Buy</strong> signals in ${confirmedBuyItems.slice(0, 5).map(h => `<span class="confirmed-buy-tag">${h.ticker}</span>`).join(', ')}, supported by positive 20-day momentum and firm positioning above respective 50-day moving averages.`
     : `Momentum has compressed across core names, warranting a neutral defensive posture.`;
 
-  const noticeHtml = noticeMsg ? `<div class="commentary-notice">${noticeMsg} (Displaying baseline quantitative portfolio synthesis below)</div>` : '';
+  const noticeHtml = noticeMsg ? `<div class="commentary-notice">${escapeAttr(noticeMsg)}</div>` : '';
 
   return `
     ${noticeHtml}
-    <p>The 10-holding AI Infrastructure basket maintains a disciplined factor posture balanced across Semiconductors (40%), Cloud Hyperscalers (40%), and Enterprise AI Software (20%). The basket is currently tracking an average day return of <strong>${avgDayChange >= 0 ? '+' : ''}${avgDayChange}%</strong> with 20-day momentum averaging <strong>${avgMom >= 0 ? '+' : ''}${avgMom}%</strong>. ${buySection}</p>
+    <p>The ${numHoldings}-holding AI Infrastructure basket maintains a risk-parity factor posture distributed across ${sectorSummary}. The basket is currently tracking an average day return of <strong>${avgDayChange >= 0 ? '+' : ''}${avgDayChange}%</strong> with 20-day momentum averaging <strong>${avgMom >= 0 ? '+' : ''}${avgMom}%</strong>. ${buySection}</p>
     <p>${bubbleRiskSection} Hyperscaler datacenter CapEx remains the primary fundamental pillar sustaining revenue across advanced node foundries, high-bandwidth memory (HBM3e), and custom silicon networking co-design.</p>
-    <p>We advise maintaining the benchmark equal 10.0% target weight allocation across all ten holdings with systematic rebalancing bands of &plusmn;2.5%, hedging high-beta semiconductor constituents against potential electrical grid interconnection delays and macro digestion cycles.</p>
+    <p>We advise maintaining the systematic inverse-volatility risk-parity weights across all ${numHoldings} holdings with periodic rebalancing bands of &plusmn;1.5%, hedging high-beta constituents against potential electrical grid interconnection delays and macro digestion cycles.</p>
   `.trim();
 }
 
@@ -2327,7 +2494,7 @@ async function handleGenerateAiResearchNote() {
   outputArea.innerHTML = `
     <div style="padding: 2rem; text-align: center;">
       <div style="font-weight: 700; color: #D4A017; margin-bottom: 0.5rem; font-family: var(--font-sans);">Synthesizing Institutional Quant Equity Note...</div>
-      <div style="font-size: 0.85rem; color: #8B95A5;">Processing 10-holding factor exposures, sector weights, and hyperscaler CapEx metrics.</div>
+      <div style="font-size: 0.85rem; color: #8B95A5;">Processing ${PORTFOLIO_CONSTITUENTS.length}-holding factor exposures, sector weights, and hyperscaler CapEx metrics.</div>
     </div>
   `;
 
@@ -2360,7 +2527,7 @@ async function handleGenerateAiResearchNote() {
         messages: [
           {
             role: 'system',
-            content: 'You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver precise, scannable research notes with bullet points, factor risks, and capital allocation assessments for a fixed 10-stock portfolio (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO) with equal 10% target weights.'
+            content: `You are an institutional quantitative equity research director specializing in AI infrastructure. Deliver precise, scannable research notes with bullet points, factor risks, and capital allocation assessments for our ${PORTFOLIO_CONSTITUENTS.length}-holding risk-parity portfolio (${PORTFOLIO_CONSTITUENTS.map(s => `${s.ticker} ${formatWeight(s.weight)}`).join(', ')}).`
           },
           {
             role: 'user',
