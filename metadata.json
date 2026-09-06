@@ -1,6 +1,6 @@
 {
-  "name": "GenAI Apple Q2 Finance Research Assistant",
-  "description": "Portfolio dashboard for a fixed 10-stock AI-infrastructure quant thesis (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO) with Twelve Data, Alpha Vantage, and OpenRouter integrations.",
+  "name": "AI Infrastructure Quant Portfolio Dashboard",
+  "description": "Institutional portfolio dashboard for an AI-infrastructure momentum and sentiment quant strategy across 17 risk-parity-optimized core equities, integrating Twelve Data live quotes, Alpha Vantage sentiment, and OpenRouter AI executive commentary.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

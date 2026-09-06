@@ -1,133 +1,33 @@
-// 10-Stock AI Portfolio Dashboard • Main Application Logic
-// Quant Strategy Constituents: NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO
+// 17-Stock Risk-Parity AI Portfolio Dashboard • Main Application Logic
+// Risk-Parity Strategy Constituents: ORCL, CRM, NVDA, NOW, MSFT, MRVL, MU, PLTR, SMCI, INTU, META, ANET, ADBE, SNOW, DELL, TSM, QCOM
 
-// Fixed portfolio of 10 holdings, defined as a constant array
-// Each constituent includes: ticker, name, sector, and weight (default equal 10% each: 0.10)
-const PORTFOLIO_CONSTITUENTS = [
-  {
-    ticker: 'NVDA',
-    name: 'NVIDIA Corporation',
-    sector: 'Semiconductors',
-    weight: 0.10,
-    basePrice: 128.50,
-    dailyChangePct: 3.42,
-    beta: 1.82,
-    momentumScore: 96,
-    qualityScore: 94,
-    aiExposurePct: 98,
-    quantScore: 95,
-    sentimentScore: 0.42,
-    thesisHeadline: 'Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 NVL72 rack architectures.',
-    thesisText: 'NVIDIA commands unmatched pricing power and hyperscaler compute CapEx share. Software moat via CUDA and dense optical interconnects continue to anchor its position as the premier training and inference engine.',
-    riskText: 'TSMC CoWoS packaging throughput constraints, high memory bandwidth (HBM3e/4) pricing, and customer custom ASIC substitution.'
-  },
-  {
-    ticker: 'AMD',
-    name: 'Advanced Micro Devices, Inc.',
-    sector: 'Semiconductors',
-    weight: 0.10,
-    basePrice: 148.80,
-    dailyChangePct: 2.75,
-    beta: 1.68,
-    momentumScore: 89,
-    qualityScore: 90,
-    aiExposurePct: 85,
-    quantScore: 90,
-    sentimentScore: 0.35,
-    thesisHeadline: 'Primary merchant GPU alternative (MI300X/MI325X/MI350) and dominant datacenter x86 EPYC server CPU franchise.',
-    thesisText: 'AMD provides the only viable commercial alternative to NVIDIA GPUs for hyperscale AI cluster operators seeking supplier diversification. ROCm software maturation and competitive HBM capacities position AMD for high double-digit AI datacenter expansion.',
-    riskText: 'CUDA developer inertia in open-source model optimization, foundry allocation competition, and enterprise margin sensitivity.'
-  },
-  {
-    ticker: 'TSM',
-    name: 'Taiwan Semiconductor Manufacturing Co.',
-    sector: 'Semiconductors',
-    weight: 0.10,
-    basePrice: 174.90,
-    dailyChangePct: 2.80,
-    beta: 1.45,
-    momentumScore: 95,
-    qualityScore: 98,
-    aiExposurePct: 92,
-    quantScore: 96,
-    sentimentScore: 0.38,
-    thesisHeadline: 'Monopoly foundry for advanced 3nm/2nm nodes and CoWoS advanced packaging required by all AI silicon.',
-    thesisText: 'TSMC is the indispensable foundry fabricator behind NVIDIA, AMD, Apple, Broadcom, and hyperscaler custom ASICs. Without TSMC EUV yields and 2.5D/3D CoWoS packaging, frontier AI silicon cannot be produced at commercial scale.',
-    riskText: 'Geopolitical concentration in Taiwan Strait, overseas Arizona fab CapEx execution, and electricity/water utility infrastructure.'
-  },
-  {
-    ticker: 'MSFT',
-    name: 'Microsoft Corporation',
-    sector: 'Software & Cloud',
-    weight: 0.10,
-    basePrice: 448.20,
-    dailyChangePct: 1.15,
-    beta: 1.18,
-    momentumScore: 88,
-    qualityScore: 96,
-    aiExposurePct: 82,
-    quantScore: 92,
-    sentimentScore: 0.28,
-    thesisHeadline: 'Enterprise cloud infrastructure leader via Azure AI, OpenAI partnership, and Copilot productivity distribution.',
-    thesisText: 'Microsoft commands premier enterprise SaaS distribution and cloud scale. Azure AI continues to capture enterprise generative AI model workloads, while Maia custom accelerator silicon provides internal margin optimization over time.',
-    riskText: 'Datacenter power interconnection delays, frontier model inference training costs, and slower enterprise Copilot conversion rates.'
-  },
-  {
-    ticker: 'GOOGL',
-    name: 'Alphabet Inc.',
-    sector: 'Internet & Cloud',
-    weight: 0.10,
-    basePrice: 182.40,
-    dailyChangePct: 1.84,
-    beta: 1.22,
-    momentumScore: 89,
-    qualityScore: 95,
-    aiExposurePct: 85,
-    quantScore: 91,
-    sentimentScore: 0.31,
-    thesisHeadline: 'Full-stack vertical integration: Proprietary TPU silicon pods, YouTube multimodal data, and Gemini models.',
-    thesisText: 'Alphabet is uniquely insulated from third-party GPU margin pressure through 7+ generations of internal TPU development. Google Cloud Platform (GCP) serves as a top tier AI training hub while Gemini integrates across Search and Workspace.',
-    riskText: 'Traditional search ad monetization cannibalization by conversational AI engines, regulatory scrutiny, and heavy CapEx depreciation.'
-  },
-  {
-    ticker: 'AMZN',
-    name: 'Amazon.com, Inc.',
-    sector: 'Internet & Cloud',
-    weight: 0.10,
-    basePrice: 186.75,
-    dailyChangePct: 2.05,
-    beta: 1.26,
-    momentumScore: 91,
-    qualityScore: 92,
-    aiExposurePct: 78,
-    quantScore: 89,
-    sentimentScore: 0.25,
-    thesisHeadline: 'AWS cloud infrastructure dominance, Bedrock multi-model orchestrator, and Trainium/Inferentia silicon.',
-    thesisText: 'AWS delivers unmatched enterprise cloud scale and cash flow generation. Amazon Bedrock provides model-agnostic flexibility across Anthropic, Meta, and proprietary LLMs, while Trainium 2 delivers cost-efficient training clusters.',
-    riskText: 'Intense cloud competition from Azure and Google Cloud, capital-intensive datacenter commitments, and logistics macro volatility.'
-  },
-  {
-    ticker: 'META',
-    name: 'Meta Platforms, Inc.',
-    sector: 'Digital Media & AI',
-    weight: 0.10,
-    basePrice: 512.60,
-    dailyChangePct: 2.45,
-    beta: 1.34,
-    momentumScore: 94,
-    qualityScore: 93,
-    aiExposurePct: 84,
-    quantScore: 93,
-    sentimentScore: 0.36,
-    thesisHeadline: 'Open-source Llama model ecosystem anchor, 100k+ GPU infrastructure scale, and AI-accelerated ad monetization.',
-    thesisText: 'Meta leverages open-source foundation models to commoditize competitor software layers while aggressively deploying AI recommendation engines across billions of daily active users on Instagram, WhatsApp, and Facebook.',
-    riskText: 'High CapEx intensity without direct subscription revenue models, dependency on consumer digital ad spending, and regulatory hurdles.'
-  },
-  {
-    ticker: 'ORCL',
+// 17-Stock risk-parity-optimized portfolio array
+const PORTFOLIO = [
+  { ticker: "ORCL", weight: 10.34 },
+  { ticker: "CRM", weight: 8.93 },
+  { ticker: "NVDA", weight: 8.27 },
+  { ticker: "NOW", weight: 7.52 },
+  { ticker: "MSFT", weight: 6.94 },
+  { ticker: "MRVL", weight: 6.93 },
+  { ticker: "MU", weight: 6.42 },
+  { ticker: "PLTR", weight: 6.38 },
+  { ticker: "SMCI", weight: 5.64 },
+  { ticker: "INTU", weight: 4.78 },
+  { ticker: "META", weight: 4.51 },
+  { ticker: "ANET", weight: 4.25 },
+  { ticker: "ADBE", weight: 4.16 },
+  { ticker: "SNOW", weight: 4.12 },
+  { ticker: "DELL", weight: 4.01 },
+  { ticker: "TSM", weight: 3.77 },
+  { ticker: "QCOM", weight: 3.04 }
+];
+
+// Company Name, Sector, and Factor Lookup Table for all 17 constituents (and legacy peers)
+const COMPANY_LOOKUP = {
+  // Existing from previous 10-stock list:
+  ORCL: {
     name: 'Oracle Corporation',
     sector: 'Software & Cloud',
-    weight: 0.10,
     basePrice: 139.20,
     dailyChangePct: 3.15,
     beta: 1.25,
@@ -140,11 +40,99 @@ const PORTFOLIO_CONSTITUENTS = [
     thesisText: 'Oracle Cloud Infrastructure (OCI) has become one of the most cost-effective and sought-after training grounds for frontier AI labs due to low-latency RDMA RoCE networking and aggressive multi-cloud integrations with Microsoft Azure and Google Cloud.',
     riskText: 'Capital expenditure debt leverage, hardware delivery timelines, and intense pricing competition from larger hyperscalers.'
   },
-  {
-    ticker: 'PLTR',
+  CRM: {
+    name: 'Salesforce, Inc.',
+    sector: 'Enterprise AI Software',
+    basePrice: 248.50,
+    dailyChangePct: 1.65,
+    beta: 1.15,
+    momentumScore: 84,
+    qualityScore: 92,
+    aiExposurePct: 75,
+    quantScore: 88,
+    sentimentScore: 0.22,
+    thesisHeadline: 'Autonomous enterprise Agentforce platform monetizing proprietary CRM customer knowledge graphs.',
+    thesisText: 'Salesforce is transforming its customer relationship management leadership into an autonomous AI agent layer. Agentforce enables zero-copy Atlas reasoning across enterprise databases, driving seat expansions and consumption-based API revenue.',
+    riskText: 'SaaS seat compression risk and execution timeline for enterprise agent conversion velocity.'
+  },
+  NVDA: {
+    name: 'NVIDIA Corporation',
+    sector: 'Semiconductors',
+    basePrice: 128.50,
+    dailyChangePct: 3.42,
+    beta: 1.82,
+    momentumScore: 96,
+    qualityScore: 94,
+    aiExposurePct: 98,
+    quantScore: 95,
+    sentimentScore: 0.42,
+    thesisHeadline: 'Market leader in datacenter GPUs, CUDA software ecosystem, and GB200 NVL72 rack architectures.',
+    thesisText: 'NVIDIA commands unmatched pricing power and hyperscaler compute CapEx share. Software moat via CUDA and dense optical interconnects continue to anchor its position as the premier training and inference engine.',
+    riskText: 'TSMC CoWoS packaging throughput constraints, high memory bandwidth (HBM3e/4) pricing, and customer custom ASIC substitution.'
+  },
+  NOW: {
+    name: 'ServiceNow, Inc.',
+    sector: 'Enterprise AI Software',
+    basePrice: 835.40,
+    dailyChangePct: 2.10,
+    beta: 1.12,
+    momentumScore: 90,
+    qualityScore: 95,
+    aiExposurePct: 82,
+    quantScore: 91,
+    sentimentScore: 0.31,
+    thesisHeadline: 'Enterprise workflow orchestration leader deploying generative AI Now Assist across IT, HR, and customer ops.',
+    thesisText: 'ServiceNow acts as the central nervous system for Global 2000 digital workflows. Now Assist generative AI SKUs command 30%+ net expansion premiums, embedding domain-specific LLMs into automated business operations.',
+    riskText: 'Macro IT enterprise spending scrutiny and competitive pressure from Microsoft Copilot integrations.'
+  },
+  MSFT: {
+    name: 'Microsoft Corporation',
+    sector: 'Software & Cloud',
+    basePrice: 448.20,
+    dailyChangePct: 1.15,
+    beta: 1.18,
+    momentumScore: 88,
+    qualityScore: 96,
+    aiExposurePct: 82,
+    quantScore: 92,
+    sentimentScore: 0.28,
+    thesisHeadline: 'Enterprise cloud infrastructure leader via Azure AI, OpenAI partnership, and Copilot productivity distribution.',
+    thesisText: 'Microsoft commands premier enterprise SaaS distribution and cloud scale. Azure AI continues to capture enterprise generative AI model workloads, while Maia custom accelerator silicon provides internal margin optimization over time.',
+    riskText: 'Datacenter power interconnection delays, frontier model inference training costs, and slower enterprise Copilot conversion rates.'
+  },
+  MRVL: {
+    name: 'Marvell Technology, Inc.',
+    sector: 'Semiconductors',
+    basePrice: 76.80,
+    dailyChangePct: 3.80,
+    beta: 1.75,
+    momentumScore: 92,
+    qualityScore: 89,
+    aiExposurePct: 88,
+    quantScore: 90,
+    sentimentScore: 0.34,
+    thesisHeadline: 'Leading custom compute ASIC silicon partner and premier electro-optics PAM4 DSP supplier.',
+    thesisText: 'Marvell dominates high-speed optical PAM4 interconnect DSPs connecting GPU clusters (800G/1.6T) and partners directly with hyperscalers to design custom AI accelerators and PCIe Gen6 switching silicon.',
+    riskText: 'Enterprise networking cyclicality and customer custom ASIC architecture transition schedules.'
+  },
+  MU: {
+    name: 'Micron Technology, Inc.',
+    sector: 'Semiconductors',
+    basePrice: 118.20,
+    dailyChangePct: 4.10,
+    beta: 1.65,
+    momentumScore: 94,
+    qualityScore: 88,
+    aiExposurePct: 85,
+    quantScore: 91,
+    sentimentScore: 0.36,
+    thesisHeadline: 'Critical high-bandwidth memory (HBM3e/HBM4) supplier powering next-gen AI GPU architectures.',
+    thesisText: 'Micron has secured full allocation for its 8-high and 12-high HBM3e stacks across NVIDIA Blackwell and competitor accelerators, commanding structurally higher DRAM gross margins and industry-leading power efficiency.',
+    riskText: 'Traditional consumer memory cycle volatility and fab cleanroom yield ramp execution.'
+  },
+  PLTR: {
     name: 'Palantir Technologies Inc.',
     sector: 'Enterprise AI Software',
-    weight: 0.10,
     basePrice: 32.40,
     dailyChangePct: 4.80,
     beta: 1.95,
@@ -157,38 +145,183 @@ const PORTFOLIO_CONSTITUENTS = [
     thesisText: 'Palantir provides the critical enterprise middleware layer connecting unstructured LLMs to operational data pipelines and transactional workflows. AIP bootcamps demonstrate record enterprise conversion and expanding U.S. commercial revenue velocity.',
     riskText: 'High valuation multiples, government contract procurement cycles, and scaling customer deployment engineering headcount.'
   },
-  {
-    ticker: 'AVGO',
-    name: 'Broadcom Inc.',
-    sector: 'Semiconductors',
-    weight: 0.10,
-    basePrice: 168.30,
-    dailyChangePct: 1.95,
-    beta: 1.40,
-    momentumScore: 92,
-    qualityScore: 91,
+  SMCI: {
+    name: 'Super Micro Computer, Inc.',
+    sector: 'Hardware & Infrastructure',
+    basePrice: 520.00,
+    dailyChangePct: 5.20,
+    beta: 2.10,
+    momentumScore: 85,
+    qualityScore: 82,
+    aiExposurePct: 92,
+    quantScore: 86,
+    sentimentScore: 0.15,
+    thesisHeadline: 'Building-block server architecture and direct-to-chip liquid cooling integration leader for GPU clusters.',
+    thesisText: 'Supermicro leads time-to-market deployment of modular liquid-cooled server racks for NVIDIA and AMD clusters, allowing hyperscalers to deploy dense megawatt AI datacenters with lower PUE.',
+    riskText: 'Supply chain delivery timing, competitive server margin pressure, and regulatory filing delays.'
+  },
+  INTU: {
+    name: 'Intuit Inc.',
+    sector: 'Enterprise AI Software',
+    basePrice: 652.30,
+    dailyChangePct: 1.40,
+    beta: 1.16,
+    momentumScore: 86,
+    qualityScore: 94,
+    aiExposurePct: 76,
+    quantScore: 89,
+    sentimentScore: 0.26,
+    thesisHeadline: 'Financial AI workbench leader embedding Intuit Assist genAI agents across QuickBooks and TurboTax.',
+    thesisText: 'Intuit leverages proprietary small-business financial graphs and tax domain rules to deploy high-retention AI workflows, automating bookkeeping, cash-flow forecasting, and tax preparation.',
+    riskText: 'Consumer small-business macro softness and DIY tax automation disruption.'
+  },
+  META: {
+    name: 'Meta Platforms, Inc.',
+    sector: 'Digital Media & AI',
+    basePrice: 512.60,
+    dailyChangePct: 2.45,
+    beta: 1.34,
+    momentumScore: 94,
+    qualityScore: 93,
+    aiExposurePct: 84,
+    quantScore: 93,
+    sentimentScore: 0.36,
+    thesisHeadline: 'Open-source Llama model ecosystem anchor, 100k+ GPU infrastructure scale, and AI-accelerated ad monetization.',
+    thesisText: 'Meta leverages open-source foundation models to commoditize competitor software layers while aggressively deploying AI recommendation engines across billions of daily active users on Instagram, WhatsApp, and Facebook.',
+    riskText: 'High CapEx intensity without direct subscription revenue models, dependency on consumer digital ad spending, and regulatory hurdles.'
+  },
+  ANET: {
+    name: 'Arista Networks, Inc.',
+    sector: 'Hardware & Infrastructure',
+    basePrice: 345.80,
+    dailyChangePct: 2.90,
+    beta: 1.38,
+    momentumScore: 93,
+    qualityScore: 95,
     aiExposurePct: 88,
-    quantScore: 91,
-    sentimentScore: 0.32,
-    thesisHeadline: 'Premier custom AI ASIC silicon co-design partner for hyperscalers and dominant Tomahawk/Jericho network fabrics.',
-    thesisText: 'Broadcom enables top-tier hyperscalers (Google, Meta, ByteDance) to engineer custom AI accelerators while dominating high-bandwidth 800G/1.6T datacenter Ethernet switching, delivering double-digit billion recurring AI revenue.',
-    riskText: 'Customer concentration across top 3 hyperscaler accounts and enterprise software integration risk with VMware.'
-  }
-];
+    quantScore: 93,
+    sentimentScore: 0.38,
+    thesisHeadline: 'Gold standard in low-latency AI datacenter Ethernet switching (EOS) and Ultra Ethernet Consortium leader.',
+    thesisText: 'Arista is the primary networking vendor powering AI backend Ethernet clusters for Microsoft and Meta, successfully displacing proprietary InfiniBand with open, high-throughput 800G/1.6T Ethernet switches.',
+    riskText: 'Cloud titan customer concentration and networking cadence transitions.'
+  },
+  ADBE: {
+    name: 'Adobe Inc.',
+    sector: 'Enterprise AI Software',
+    basePrice: 535.20,
+    dailyChangePct: 1.85,
+    beta: 1.28,
+    momentumScore: 82,
+    qualityScore: 93,
+    aiExposurePct: 80,
+    quantScore: 88,
+    sentimentScore: 0.24,
+    thesisHeadline: 'Creative cloud generative AI leader monetizing commercially-safe Firefly across enterprise design workflows.',
+    thesisText: 'Adobe embeds generative image and video generation natively into Photoshop, Premiere, and Illustrator, creating high-margin enterprise generative credit tiers and protecting professional creator retention.',
+    riskText: 'Open-source generative video/image model competition and enterprise seat optimization.'
+  },
+  SNOW: {
+    name: 'Snowflake Inc.',
+    sector: 'Software & Cloud',
+    basePrice: 132.50,
+    dailyChangePct: 2.60,
+    beta: 1.55,
+    momentumScore: 80,
+    qualityScore: 89,
+    aiExposurePct: 84,
+    quantScore: 85,
+    sentimentScore: 0.20,
+    thesisHeadline: 'Enterprise data cloud foundation enabling secure Cortex AI LLM queries inside corporate data perimeters.',
+    thesisText: 'Snowflake Cortex allows enterprises to run frontier LLMs directly against structured and unstructured enterprise data without moving data out of governance boundaries, monetizing compute credits.',
+    riskText: 'Consumption model revenue volatility and storage optimization headwinds.'
+  },
+  DELL: {
+    name: 'Dell Technologies Inc.',
+    sector: 'Hardware & Infrastructure',
+    basePrice: 124.60,
+    dailyChangePct: 3.25,
+    beta: 1.48,
+    momentumScore: 91,
+    qualityScore: 88,
+    aiExposurePct: 82,
+    quantScore: 89,
+    sentimentScore: 0.30,
+    thesisHeadline: 'Premier enterprise AI server integrator with PowerEdge XE9680 liquid-cooled racks and AI Factory alliances.',
+    thesisText: 'Dell commands dominant enterprise distribution for sovereign and corporate AI deployments, packaging NVIDIA GPUs into turnkey rack-scale architectures with end-to-end storage and networking support.',
+    riskText: 'Lower hardware gross margins relative to pure-play silicon and component supply availability.'
+  },
+  TSM: {
+    name: 'Taiwan Semiconductor Manufacturing Co.',
+    sector: 'Semiconductors',
+    basePrice: 174.90,
+    dailyChangePct: 2.80,
+    beta: 1.45,
+    momentumScore: 95,
+    qualityScore: 98,
+    aiExposurePct: 92,
+    quantScore: 96,
+    sentimentScore: 0.38,
+    thesisHeadline: 'Monopoly foundry for advanced 3nm/2nm nodes and CoWoS advanced packaging required by all AI silicon.',
+    thesisText: 'TSMC is the indispensable foundry fabricator behind NVIDIA, AMD, Apple, Broadcom, and hyperscaler custom ASICs. Without TSMC EUV yields and 2.5D/3D CoWoS packaging, frontier AI silicon cannot be produced at commercial scale.',
+    riskText: 'Geopolitical concentration in Taiwan Strait, overseas Arizona fab CapEx execution, and electricity/water utility infrastructure.'
+  },
+  QCOM: {
+    name: 'Qualcomm Incorporated',
+    sector: 'Semiconductors',
+    basePrice: 168.40,
+    dailyChangePct: 2.20,
+    beta: 1.35,
+    momentumScore: 88,
+    qualityScore: 92,
+    aiExposurePct: 78,
+    quantScore: 90,
+    sentimentScore: 0.29,
+    thesisHeadline: 'On-device edge AI inference leader via Snapdragon X Elite NPU silicon for Copilot+ PCs and automotive.',
+    thesisText: 'Qualcomm delivers leading 45+ TOPS on-device NPU compute efficiency for Windows Copilot+ AI laptops and next-generation automotive digital cockpits, pioneering edge inference beyond the centralized cloud datacenter.',
+    riskText: 'Smartphone handset cyclicality and competitive ARM PC silicon entrants.'
+  },
+  // Legacy constituents retained for lookup safety
+  AMD: { name: 'Advanced Micro Devices, Inc.', sector: 'Semiconductors', basePrice: 148.80, dailyChangePct: 2.75, beta: 1.68, momentumScore: 89, qualityScore: 90, aiExposurePct: 85, quantScore: 90, sentimentScore: 0.35, thesisHeadline: 'Merchant GPU alternative', thesisText: '', riskText: '' },
+  GOOGL: { name: 'Alphabet Inc.', sector: 'Internet & Cloud', basePrice: 182.40, dailyChangePct: 1.84, beta: 1.22, momentumScore: 89, qualityScore: 95, aiExposurePct: 85, quantScore: 91, sentimentScore: 0.31, thesisHeadline: 'TPU silicon and Gemini models', thesisText: '', riskText: '' },
+  AMZN: { name: 'Amazon.com, Inc.', sector: 'Internet & Cloud', basePrice: 186.75, dailyChangePct: 2.05, beta: 1.26, momentumScore: 91, qualityScore: 92, aiExposurePct: 78, quantScore: 89, sentimentScore: 0.25, thesisHeadline: 'AWS infrastructure and Bedrock', thesisText: '', riskText: '' },
+  AVGO: { name: 'Broadcom Inc.', sector: 'Semiconductors', basePrice: 168.30, dailyChangePct: 1.95, beta: 1.40, momentumScore: 92, qualityScore: 91, aiExposurePct: 88, quantScore: 91, sentimentScore: 0.32, thesisHeadline: 'Custom ASIC co-design and switching', thesisText: '', riskText: '' }
+};
+
+// Enrich PORTFOLIO constituents with metadata from COMPANY_LOOKUP
+PORTFOLIO.forEach(stock => {
+  const meta = COMPANY_LOOKUP[stock.ticker] || {};
+  stock.name = meta.name || stock.ticker;
+  stock.sector = meta.sector || 'Technology';
+  stock.basePrice = meta.basePrice || 100.0;
+  stock.dailyChangePct = meta.dailyChangePct || 0.0;
+  stock.beta = meta.beta || 1.25;
+  stock.momentumScore = meta.momentumScore || 88;
+  stock.qualityScore = meta.qualityScore || 90;
+  stock.aiExposurePct = meta.aiExposurePct || 80;
+  stock.quantScore = meta.quantScore || 90;
+  stock.sentimentScore = meta.sentimentScore || 0.25;
+  stock.thesisHeadline = meta.thesisHeadline || '';
+  stock.thesisText = meta.thesisText || '';
+  stock.riskText = meta.riskText || '';
+});
+
+// Alias for seamless backward compatibility across all portfolio references
+const PORTFOLIO_CONSTITUENTS = PORTFOLIO;
 
 // Helper to format weight as percentage
 function formatWeight(w) {
-  if (typeof w !== 'number') return '10.0%';
+  if (typeof w !== 'number') return '0.00%';
   const pct = w <= 1 ? w * 100 : w;
-  return `${pct.toFixed(1)}%`;
+  return `${pct.toFixed(2)}%`;
 }
 
 // In-Memory Application State
 const appState = {
-  activeTicker: 'NVDA',
+  activeTicker: 'ORCL',
   stockDataMap: {}, // ticker -> { series: [...], latestPrice, dailyChangePct }
   sentimentScores: {}, // ticker -> average relevance-weighted sentiment score (-1 to +1)
   fetchingTickers: new Set(), // tickers currently queued/loading live quotes
+  rowErrors: {}, // ticker -> { priceError?: string, sentimentError?: string }
   isBatchFetching: false,
   sectorFilter: 'ALL',
   aiPromptMode: 'basket-macro',
@@ -441,8 +574,9 @@ function updateHeaderMetrics() {
   let weighted90dReturn = 0;
   let weightedBeta = 0;
   let weightedQuantScore = 0;
+  let totalWeight = 0;
 
-  PORTFOLIO_CONSTITUENTS.forEach(stock => {
+  PORTFOLIO.forEach(stock => {
     const data = appState.stockDataMap[stock.ticker];
     const series = data ? data.series : [];
     let stock90dReturn = 28.0;
@@ -451,11 +585,19 @@ function updateHeaderMetrics() {
       const last = series[series.length - 1].close;
       stock90dReturn = ((last - first) / first) * 100;
     }
-    const w = stock.weight || 0.10;
+    const rawW = typeof stock.weight === 'number' ? stock.weight : (100 / PORTFOLIO.length);
+    const w = rawW > 1 ? rawW / 100 : rawW;
+    totalWeight += w;
     weighted90dReturn += stock90dReturn * w;
     weightedBeta += stock.beta * w;
     weightedQuantScore += stock.quantScore * w;
   });
+
+  if (totalWeight > 0 && Math.abs(totalWeight - 1.0) > 0.02) {
+    weighted90dReturn /= totalWeight;
+    weightedBeta /= totalWeight;
+    weightedQuantScore /= totalWeight;
+  }
 
   const returnEl = document.getElementById('portfolio-90d-return');
   const betaEl = document.getElementById('portfolio-beta');
@@ -469,7 +611,7 @@ function updateHeaderMetrics() {
   }
   if (betaEl) betaEl.textContent = weightedBeta.toFixed(2);
   if (quantScoreEl) quantScoreEl.textContent = `${Math.round(weightedQuantScore)} / 100`;
-  if (capexEl) capexEl.textContent = '10 Equities';
+  if (capexEl) capexEl.textContent = `${PORTFOLIO.length} Equities`;
 }
 
 // Fetch 60 days of daily closes from Twelve Data (time_series endpoint, outputsize=60)
@@ -605,6 +747,13 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
         stock.sma50 = result.sma50;
         stock.isAboveSma50 = result.isAboveSma50;
         stock.close20DaysAgo = result.close20DaysAgo;
+
+        if (appState.rowErrors[stock.ticker]) {
+          delete appState.rowErrors[stock.ticker].priceError;
+          if (Object.keys(appState.rowErrors[stock.ticker]).length === 0) {
+            delete appState.rowErrors[stock.ticker];
+          }
+        }
       }
     } catch (err) {
       console.warn(`Time series error on ${stock.ticker}:`, err);
@@ -630,9 +779,19 @@ async function fetchAllHoldingsLiveQuotes(apiKey) {
           stock.momentum20d = factors.momentum20d;
           stock.sma50 = factors.sma50;
           stock.isAboveSma50 = factors.isAboveSma50;
+
+          if (appState.rowErrors[stock.ticker]) {
+            delete appState.rowErrors[stock.ticker].priceError;
+            if (Object.keys(appState.rowErrors[stock.ticker]).length === 0) {
+              delete appState.rowErrors[stock.ticker];
+            }
+          }
         }
       } catch (quoteErr) {
-        showSyncStatus(`Notice on ${stock.ticker}: ${err.message}. Retaining baseline series.`, true);
+        const errMsg = quoteErr.message || err.message || 'Price quote fetch failed';
+        appState.rowErrors[stock.ticker] = appState.rowErrors[stock.ticker] || {};
+        appState.rowErrors[stock.ticker].priceError = errMsg;
+        showSyncStatus(`Notice on ${stock.ticker}: ${errMsg}. Retaining baseline series.`, true);
       }
     } finally {
       // Remove from loading set and update the specific row with animation
@@ -724,97 +883,23 @@ function renderBasketTable() {
 
   filtered.forEach(stock => {
     const data = appState.stockDataMap[stock.ticker];
-    const latestPrice = data ? data.latestPrice : stock.basePrice;
-    const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
-    const isPos = chgPct >= 0;
     const isLoading = appState.fetchingTickers.has(stock.ticker);
-
-    const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
-    const isMomPos = mom20 >= 0;
-    const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : Boolean(stock.isAboveSma50);
-    const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : (stock.sma50 || latestPrice);
-
-    const sentScore = (appState.sentimentScores && appState.sentimentScores[stock.ticker] !== undefined)
-      ? appState.sentimentScores[stock.ticker]
-      : (stock.sentimentScore !== undefined ? stock.sentimentScore : 0);
-    const signal = classifySignal(mom20, isAbove, sentScore);
-    const signalBadgeClass = classifySignal.getBadgeClass(signal);
-    const signalTooltip = getSignalTooltip(mom20, isAbove, sentScore);
+    const rowErr = (appState.rowErrors && appState.rowErrors[stock.ticker]) || null;
+    const hasError = Boolean(rowErr && (rowErr.priceError || rowErr.sentimentError));
 
     const tr = document.createElement('tr');
     tr.id = `row-${stock.ticker}`;
     if (isLoading) {
       tr.classList.add('row-loading');
     }
+    if (hasError) {
+      tr.classList.add('row-has-error');
+    }
     if (stock.ticker === appState.activeTicker) {
       tr.classList.add('selected-row');
     }
 
-    const sparklineSvg = generateSparklineSvg(data ? data.series : [], isPos);
-    const sectorClass = getSectorClass(stock.sector);
-
-    tr.innerHTML = `
-      <td>
-        <span class="ticker-cell-sym">${stock.ticker}</span>
-      </td>
-      <td>
-        <div class="stock-name-title">${stock.name}</div>
-        <div class="stock-thesis-sub">
-          ${stock.thesisHeadline}
-        </div>
-      </td>
-      <td>
-        <span class="sector-tag ${sectorClass}">${stock.sector}</span>
-      </td>
-      <td>
-        <span style="font-weight: 700;">${formatWeight(stock.weight)}</span>
-      </td>
-      <td>
-        ${isLoading ? '<div class="skeleton-box skeleton-price"></div>' : `<span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>`}
-      </td>
-      <td>
-        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
-          <span class="${isPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
-            ${isPos ? '+' : ''}${chgPct.toFixed(2)}%
-          </span>
-        `}
-      </td>
-      <td>
-        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
-          <span class="${isMomPos ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
-            ${isMomPos ? '+' : ''}${mom20.toFixed(2)}%
-          </span>
-        `}
-      </td>
-      <td>
-        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
-          <span class="badge-pill ${isAbove ? 'badge-live' : 'badge-danger'}" style="font-size: 0.72rem; padding: 0.15rem 0.45rem;">
-            ${isAbove ? '▲ Above' : '▼ Below'} ($${smaVal.toFixed(1)})
-          </span>
-        `}
-      </td>
-      <td>
-        ${isLoading ? '<div class="skeleton-box skeleton-sparkline"></div>' : sparklineSvg}
-      </td>
-      <td>
-        <div class="quant-score-cell">
-          <span class="quant-score-num">${stock.quantScore}</span>
-          <div class="quant-score-track">
-            <div class="quant-score-fill" style="width: ${stock.quantScore}%;"></div>
-          </div>
-        </div>
-      </td>
-      <td>
-        ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
-          <span class="badge-pill ${signalBadgeClass} signal-badge" title="${signalTooltip}">
-            ${signal}
-          </span>
-        `}
-      </td>
-      <td>
-        <button type="button" class="secondary-btn btn-sm inspect-btn" data-ticker="${stock.ticker}">Inspect</button>
-      </td>
-    `;
+    tr.innerHTML = buildBasketRowContent(stock, data, isLoading);
 
     tr.addEventListener('click', () => {
       inspectStock(stock.ticker);
@@ -833,22 +918,17 @@ function renderBasketTable() {
   });
 }
 
-// Surgical single-row update to transition smoothly from skeleton to live data
-function updateBasketRow(ticker, wasJustLoaded) {
-  const tr = document.getElementById(`row-${ticker}`);
-  if (!tr) {
-    renderBasketTable();
-    return;
-  }
+// Escape HTML attributes helper
+function escapeAttr(str) {
+  if (!str) return '';
+  return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
-  const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === ticker);
-  if (!stock) return;
-
-  const data = appState.stockDataMap[ticker];
+// Builds the inner HTML of a single portfolio table row, displaying per-row error states if fetch fails
+function buildBasketRowContent(stock, data, isLoading) {
   const latestPrice = data ? data.latestPrice : stock.basePrice;
   const chgPct = data ? data.dailyChangePct : stock.dailyChangePct;
   const isPos = chgPct >= 0;
-  const isLoading = appState.fetchingTickers.has(ticker);
 
   const mom20 = (data && data.momentum20d !== undefined) ? data.momentum20d : (stock.momentum20d || 0);
   const isMomPos = mom20 >= 0;
@@ -862,22 +942,59 @@ function updateBasketRow(ticker, wasJustLoaded) {
   const signalBadgeClass = classifySignal.getBadgeClass(signal);
   const signalTooltip = getSignalTooltip(mom20, isAbove, sentScore);
 
-  tr.className = '';
-  if (isLoading) {
-    tr.classList.add('row-loading');
-  } else if (wasJustLoaded) {
-    tr.classList.add('row-updated');
-  }
-  if (ticker === appState.activeTicker) {
-    tr.classList.add('selected-row');
-  }
-
   const sparklineSvg = generateSparklineSvg(data ? data.series : [], isPos);
   const sectorClass = getSectorClass(stock.sector);
 
-  tr.innerHTML = `
+  // Per-row error state tracking (non-blocking for price and sentiment)
+  const rowErr = (appState.rowErrors && appState.rowErrors[stock.ticker]) || null;
+  const priceError = rowErr ? rowErr.priceError : null;
+  const sentimentError = rowErr ? rowErr.sentimentError : null;
+  const hasError = Boolean(priceError || sentimentError);
+
+  const errorSummary = (priceError ? `Quote Error: ${priceError}. ` : '') +
+                       (sentimentError ? `Sentiment Error: ${sentimentError}. ` : '');
+
+  // Live Price Cell with error state if quote fetch failed
+  let priceCellHtml = '';
+  if (isLoading) {
+    priceCellHtml = '<div class="skeleton-box skeleton-price"></div>';
+  } else if (priceError) {
+    priceCellHtml = `
+      <div class="price-cell-with-error">
+        <span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>
+        <span class="row-error-tag" title="Price quote error: ${escapeAttr(priceError)}. Displaying baseline quote.">
+          Quote Failed
+        </span>
+      </div>`;
+  } else {
+    priceCellHtml = `<span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>`;
+  }
+
+  // Signal Cell with error state if sentiment fetch failed
+  let signalCellHtml = '';
+  if (isLoading) {
+    signalCellHtml = '<div class="skeleton-box skeleton-badge"></div>';
+  } else if (sentimentError) {
+    signalCellHtml = `
+      <div class="signal-cell-container">
+        <span class="badge-pill ${signalBadgeClass} signal-badge" title="${escapeAttr(signalTooltip)} (Sentiment fetch failed; baseline used)">
+          ${signal}
+        </span>
+        <span class="row-sentiment-error-tag" title="Sentiment fetch error: ${escapeAttr(sentimentError)}. Using baseline sentiment score.">
+          Sent. Failed
+        </span>
+      </div>`;
+  } else {
+    signalCellHtml = `
+      <span class="badge-pill ${signalBadgeClass} signal-badge" title="${escapeAttr(signalTooltip)}">
+        ${signal}
+      </span>`;
+  }
+
+  return `
     <td>
       <span class="ticker-cell-sym">${stock.ticker}</span>
+      ${hasError ? `<span class="row-warning-dot" title="${escapeAttr(errorSummary.trim())}">⚠️</span>` : ''}
     </td>
     <td>
       <div class="stock-name-title">${stock.name}</div>
@@ -892,7 +1009,7 @@ function updateBasketRow(ticker, wasJustLoaded) {
       <span style="font-weight: 700;">${formatWeight(stock.weight)}</span>
     </td>
     <td>
-      ${isLoading ? '<div class="skeleton-box skeleton-price"></div>' : `<span style="font-weight: 800;">$${latestPrice.toFixed(2)}</span>`}
+      ${priceCellHtml}
     </td>
     <td>
       ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
@@ -927,16 +1044,44 @@ function updateBasketRow(ticker, wasJustLoaded) {
       </div>
     </td>
     <td>
-      ${isLoading ? '<div class="skeleton-box skeleton-badge"></div>' : `
-        <span class="badge-pill ${signalBadgeClass} signal-badge" title="${signalTooltip}">
-          ${signal}
-        </span>
-      `}
+      ${signalCellHtml}
     </td>
     <td>
       <button type="button" class="secondary-btn btn-sm inspect-btn" data-ticker="${stock.ticker}">Inspect</button>
     </td>
   `;
+}
+
+// Surgical single-row update to transition smoothly from skeleton to live data with error handling
+function updateBasketRow(ticker, wasJustLoaded) {
+  const tr = document.getElementById(`row-${ticker}`);
+  if (!tr) {
+    renderBasketTable();
+    return;
+  }
+
+  const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === ticker);
+  if (!stock) return;
+
+  const data = appState.stockDataMap[ticker];
+  const isLoading = appState.fetchingTickers.has(ticker);
+  const rowErr = (appState.rowErrors && appState.rowErrors[stock.ticker]) || null;
+  const hasError = Boolean(rowErr && (rowErr.priceError || rowErr.sentimentError));
+
+  tr.className = '';
+  if (isLoading) {
+    tr.classList.add('row-loading');
+  } else if (wasJustLoaded) {
+    tr.classList.add('row-updated');
+  }
+  if (hasError) {
+    tr.classList.add('row-has-error');
+  }
+  if (ticker === appState.activeTicker) {
+    tr.classList.add('selected-row');
+  }
+
+  tr.innerHTML = buildBasketRowContent(stock, data, isLoading);
 
   tr.onclick = () => inspectStock(stock.ticker);
   const btn = tr.querySelector('.inspect-btn');
@@ -951,13 +1096,14 @@ function updateBasketRow(ticker, wasJustLoaded) {
 
 // Sector CSS Tag Class Helper
 function getSectorClass(sector) {
-  const norm = sector.toLowerCase().replace(/[^a-z]/g, '');
+  const norm = (sector || '').toLowerCase().replace(/[^a-z]/g, '');
   if (norm.includes('semiconductor')) return 'sector-semiconductors';
-  if (norm.includes('software')) return 'sector-softwarecloud';
-  if (norm.includes('internet')) return 'sector-internetcloud';
-  if (norm.includes('digital') || norm.includes('media')) return 'sector-digitalmedia';
   if (norm.includes('enterprise')) return 'sector-enterpriseaisoftware';
-  return 'sector-semiconductors';
+  if (norm.includes('software')) return 'sector-softwarecloud';
+  if (norm.includes('hardware') || norm.includes('network') || norm.includes('infrastructure')) return 'sector-hardwareinfra';
+  if (norm.includes('digital') || norm.includes('media')) return 'sector-digitalmedia';
+  if (norm.includes('internet')) return 'sector-internetcloud';
+  return 'sector-softwarecloud';
 }
 
 // Generate Mini SVG Sparkline (70px x 24px)
@@ -1084,6 +1230,22 @@ function inspectStock(ticker) {
     elSignal.title = tooltip;
   }
 
+  // Per-constituent error banner in inspector if price or sentiment fetch failed
+  const inspBanner = document.getElementById('insp-error-banner');
+  const rowErr = (appState.rowErrors && appState.rowErrors[stock.ticker]) || null;
+  if (inspBanner) {
+    if (rowErr && (rowErr.priceError || rowErr.sentimentError)) {
+      const parts = [];
+      if (rowErr.priceError) parts.push(`Quote sync notice: ${rowErr.priceError}`);
+      if (rowErr.sentimentError) parts.push(`Sentiment sync notice: ${rowErr.sentimentError}`);
+      inspBanner.style.display = 'flex';
+      inspBanner.innerHTML = `<span style="font-size: 1rem;">⚠️</span> <div>${parts.join(' • ')} — Displaying baseline quantitative model estimates.</div>`;
+    } else {
+      inspBanner.style.display = 'none';
+      inspBanner.innerHTML = '';
+    }
+  }
+
   // Render 60-90 Day Full SVG Chart with 50-Day SMA Overlay
   renderStockSvgChart(data ? data.series : [], stock);
 }
@@ -1202,7 +1364,7 @@ function renderRebalanceTable() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong>${stock.ticker}</strong></td>
-      <td><strong>${targetPct.toFixed(1)}%</strong></td>
+      <td><strong>${targetPct.toFixed(2)}%</strong></td>
       <td><span class="sector-tag ${getSectorClass(stock.sector)}">${stock.sector}</span></td>
       <td>
         <span class="${mom20 >= 0 ? 'text-positive' : 'text-negative'}" style="font-weight: 700;">
@@ -1298,7 +1460,7 @@ function setupEventHandlers() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       renderRebalanceTable();
-      showSyncStatus('Portfolio weights reset to equal benchmark targets (10.0% each).', false);
+      showSyncStatus('Portfolio weights reset to risk-parity benchmark targets.', false);
     });
   }
 
@@ -1324,10 +1486,24 @@ function setupEventHandlers() {
       try {
         showSyncStatus(`Fetching 7D news sentiment for ${appState.activeTicker}...`, false);
         const score = await fetchSentiment(appState.activeTicker, key);
+        appState.sentimentScores[appState.activeTicker] = score;
+        if (appState.rowErrors[appState.activeTicker]) {
+          delete appState.rowErrors[appState.activeTicker].sentimentError;
+          if (Object.keys(appState.rowErrors[appState.activeTicker]).length === 0) {
+            delete appState.rowErrors[appState.activeTicker];
+          }
+        }
         updateInspectorSentiment(score);
+        updateBasketRow(appState.activeTicker, true);
+        inspectStock(appState.activeTicker);
         showSyncStatus(`Sentiment score for ${appState.activeTicker}: ${score > 0 ? '+' : ''}${score.toFixed(4)}`, false);
       } catch (err) {
-        showSyncStatus(`Sentiment error for ${appState.activeTicker}: ${err.message}`, true);
+        const errMsg = err.message || 'Sentiment fetch failed';
+        appState.rowErrors[appState.activeTicker] = appState.rowErrors[appState.activeTicker] || {};
+        appState.rowErrors[appState.activeTicker].sentimentError = errMsg;
+        updateBasketRow(appState.activeTicker, false);
+        inspectStock(appState.activeTicker);
+        showSyncStatus(`Sentiment error for ${appState.activeTicker}: ${errMsg}`, true);
       } finally {
         inspFetchSentimentBtn.disabled = false;
         inspFetchSentimentBtn.textContent = 'Fetch 7D Sentiment';
@@ -1698,11 +1874,25 @@ async function fetchAllPortfolioSentiment(apiKey) {
       try {
         const score = await fetchSentiment(stock.ticker, key);
         results[stock.ticker] = score;
+        if (appState.rowErrors[stock.ticker]) {
+          delete appState.rowErrors[stock.ticker].sentimentError;
+          if (Object.keys(appState.rowErrors[stock.ticker]).length === 0) {
+            delete appState.rowErrors[stock.ticker];
+          }
+        }
+        updateBasketRow(stock.ticker, false);
         if (appState.activeTicker === stock.ticker) {
           inspectStock(stock.ticker);
         }
       } catch (err) {
-        showSyncStatus(`Notice on ${stock.ticker} sentiment: ${err.message}`, true);
+        const errMsg = err.message || 'Sentiment fetch failed';
+        appState.rowErrors[stock.ticker] = appState.rowErrors[stock.ticker] || {};
+        appState.rowErrors[stock.ticker].sentimentError = errMsg;
+        updateBasketRow(stock.ticker, false);
+        if (appState.activeTicker === stock.ticker) {
+          inspectStock(stock.ticker);
+        }
+        showSyncStatus(`Notice on ${stock.ticker} sentiment: ${errMsg}`, true);
       }
     }
     showSyncStatus('Portfolio 7-day news sentiment synchronized for all holdings!', false);
@@ -2038,31 +2228,31 @@ function buildPromptContext(mode, activeTicker, customPrompt) {
   const basketSummary = PORTFOLIO_CONSTITUENTS.map(s => `${s.ticker} (${s.sector}, ${formatWeight(s.weight)})`).join(', ');
 
   if (customPrompt) {
-    return `Analyze this 10-stock AI Infrastructure portfolio: [${basketSummary}]. Address this specific inquiry: "${customPrompt}"`;
+    return `Analyze this 17-stock risk-parity AI Infrastructure portfolio: [${basketSummary}]. Address this specific inquiry: "${customPrompt}"`;
   }
 
   switch (mode) {
     case 'basket-macro':
-      return `Draft an institutional quant equity research memo on our 10-stock portfolio: [${basketSummary}]. 
+      return `Draft an institutional quant equity research memo on our 17-stock risk-parity portfolio: [${basketSummary}]. 
 Cover: 
-1. CapEx sustainability across the Hyperscalers (MSFT, GOOGL, AMZN, META) driving revenue to NVDA, AMD, TSM, and AVGO.
-2. Supply chain bottlenecks (CoWoS packaging, HBM3e/4 memory yields, custom ASIC substitution).
-3. Enterprise software adoption via ORCL and PLTR.
-4. Actionable rebalance and factor exposure recommendations under equal 10% weighting.`;
+1. CapEx sustainability across hyperscalers (MSFT, META, ORCL) driving revenue to silicon leaders (NVDA, MRVL, MU, TSM, QCOM) and server infrastructure (SMCI, ANET, DELL).
+2. Enterprise software monetization and generative AI agent expansion (CRM, NOW, PLTR, INTU, ADBE, SNOW).
+3. Supply chain bottlenecks (CoWoS packaging, HBM3e/4 memory yields, custom ASIC networking).
+4. Actionable rebalance and risk-parity factor exposure analysis across the 17 holdings.`;
 
     case 'active-stock':
-      return `Draft a single-stock quantitative deep-dive on ${stock.name} (${stock.ticker}) within our 10-stock portfolio.
+      return `Draft a single-stock quantitative deep-dive on ${stock.name} (${stock.ticker}) within our 17-stock risk-parity portfolio.
 Parameters: Sector=${stock.sector}, Target Weight=${formatWeight(stock.weight)}, Beta=${stock.beta}, Momentum=${stock.momentumScore}/100.
 Evaluate competitive moat (hardware/software/capacity), sensitivity to hyperscaler custom silicon, and key catalysts for the upcoming quarters.`;
 
     case 'power-cooling':
-      return `Analyze the datacenter thermal cooling and electrical power grid constraints facing our 10-stock portfolio (NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO). Detail liquid cooling demand, utility substation interconnection delays, and how physical infrastructure bottlenecks impact compute deployments.`;
+      return `Analyze datacenter thermal cooling, liquid cooling adoption, and electrical power grid constraints facing our 17-stock portfolio (ORCL, CRM, NVDA, NOW, MSFT, MRVL, MU, PLTR, SMCI, INTU, META, ANET, ADBE, SNOW, DELL, TSM, QCOM). Detail liquid cooling demand (SMCI, DELL), networking throughput (ANET, MRVL), and how physical infrastructure bottlenecks impact compute deployments.`;
 
     case 'rebalance-signal':
-      return `Evaluate systematic rebalance signals for our 10-stock portfolio [${basketSummary}]. Detail whether to maintain equal 10% weighting or adjust for momentum and risk-parity across Semiconductors vs Enterprise Software.`;
+      return `Evaluate systematic rebalance signals for our 17-stock risk-parity portfolio [${basketSummary}]. Detail whether to maintain equal risk contribution weights or adjust for momentum drift across Semiconductors vs Enterprise Software.`;
 
     default:
-      return `Analyze the 10-stock AI Infrastructure portfolio [${basketSummary}].`;
+      return `Analyze the 17-stock risk-parity AI Infrastructure portfolio [${basketSummary}].`;
   }
 }
 
@@ -2080,7 +2270,7 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
         <h4>1. Core Quantitative & Architectural Thesis</h4>
         <ul>
           <li><strong>Fundamental Position:</strong> ${stock.thesisText}</li>
-          <li><strong>Factor Profile:</strong> Demonstrates high Momentum (${stock.momentumScore}/100) and Quality (${stock.qualityScore}/100), with ${stock.aiExposurePct}% of marginal revenue directly tied to hyperscaler AI workload growth.</li>
+          <li><strong>Factor Profile:</strong> Demonstrates strong Momentum (${stock.momentumScore}/100) and Quality (${stock.qualityScore}/100), with ${stock.aiExposurePct}% of marginal revenue directly tied to hyperscaler AI workload growth.</li>
           <li><strong>Pricing Power:</strong> Structural pricing defense backed by extensive technology moats and multi-quarter customer backlogs.</li>
         </ul>
 
@@ -2091,7 +2281,7 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
         </ul>
 
         <h4>3. Quant Rebalance Assessment</h4>
-        <p>Maintain benchmark equal weight of ${formatWeight(stock.weight)}. Consider tactical bands of +/- 2.5% based on 90-day moving average divergence.</p>
+        <p>Maintain benchmark risk-parity target weight of ${formatWeight(stock.weight)}. Consider tactical rebalance bands of +/- 1.5% based on 90-day moving average divergence.</p>
       </div>
     `;
   }
@@ -2100,8 +2290,8 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
     return `
       <div class="note-container">
         <div class="badge-pill" style="margin-bottom: 0.5rem;">Thematic Bottleneck • Datacenter Density & Power</div>
-        <h3>The AI Kilowatt Wall: Power Constraints on the 10-Stock Portfolio</h3>
-        <p><strong>Exposed Hyperscalers:</strong> MSFT, META, AMZN, GOOGL, ORCL | <strong>Compute Engines:</strong> NVDA, AMD, TSM, AVGO</p>
+        <h3>The AI Kilowatt Wall: Power Constraints on the 17-Stock Portfolio</h3>
+        <p><strong>Cloud & Software:</strong> ORCL, MSFT, META, CRM, NOW, ADBE, SNOW | <strong>Hardware & Silicon:</strong> NVDA, MRVL, MU, SMCI, ANET, DELL, TSM, QCOM</p>
 
         <h4>1. The Rack Density Transition</h4>
         <ul>
@@ -2109,10 +2299,11 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
           <li><strong>Substation Lead Times:</strong> Utility interconnection queues for large-scale 100MW+ campuses now average 3 to 5 years, prompting hyperscalers to secure dedicated power purchase agreements (nuclear and natural gas).</li>
         </ul>
 
-        <h4>2. Implications for the 10 Holdings</h4>
+        <h4>2. Implications for the 17 Holdings</h4>
         <ul>
-          <li>Hyperscalers with diversified geographic footprints and proprietary silicon (Google TPU, AWS Trainium) achieve superior power-per-token efficiency.</li>
-          <li>Oracle (OCI) and Microsoft Azure continue rapid buildouts with multi-cloud cluster interconnects to optimize utilization of existing power capacity.</li>
+          <li>Hardware integrators like Supermicro (SMCI) and Dell (DELL) capture immediate margins by delivering turnkey liquid-cooled rack architectures.</li>
+          <li>High-speed networking providers like Arista (ANET) and Marvell (MRVL) mitigate latency and power bottlenecks between dense GPU clusters.</li>
+          <li>Enterprise software platforms (CRM, NOW, PLTR, INTU) scale token utilization without direct physical datacenter buildout liabilities.</li>
         </ul>
       </div>
     `;
@@ -2121,26 +2312,26 @@ function getCompiledInstitutionalNote(mode, activeTicker, customPrompt) {
   // Default: Basket Macro Note
   return `
     <div class="note-container">
-      <div class="badge-pill" style="margin-bottom: 0.5rem;">Portfolio Strategy Memo • 10-Stock Basket</div>
-      <h3>Systematic Overview: 10-Stock AI Infrastructure Portfolio</h3>
-      <p><strong>Holdings:</strong> NVDA, AMD, TSM, MSFT, GOOGL, AMZN, META, ORCL, PLTR, AVGO | <strong>Weighting:</strong> Equal Weight 10.0% Each</p>
+      <div class="badge-pill" style="margin-bottom: 0.5rem;">Portfolio Strategy Memo • 17-Stock Risk-Parity Basket</div>
+      <h3>Systematic Overview: 17-Stock Risk-Parity AI Infrastructure Portfolio</h3>
+      <p><strong>Holdings:</strong> ORCL (10.34%), CRM (8.93%), NVDA (8.27%), NOW (7.52%), MSFT (6.94%), MRVL (6.93%), MU (6.42%), PLTR (6.38%), SMCI (5.64%), INTU (4.78%), META (4.51%), ANET (4.25%), ADBE (4.16%), SNOW (4.12%), DELL (4.01%), TSM (3.77%), QCOM (3.04%) | <strong>Weighting:</strong> Risk-Parity Optimized (Equal Risk Contribution)</p>
 
-      <h4>1. Hyperscaler CapEx Expansion</h4>
+      <h4>1. Risk-Parity Allocation Framework</h4>
       <ul>
-        <li><strong>Capital Expenditure Velocity:</strong> Aggregate annual CapEx across MSFT, GOOGL, AMZN, and META exceeds ~$200B, driving substantial top-line acceleration to merchant silicon (NVDA, AMD), foundry capacity (TSM), and custom ASIC networking (AVGO).</li>
-        <li><strong>Enterprise Software Monetization:</strong> Palantir (PLTR) and Oracle (ORCL) demonstrate expanding enterprise software deployment velocity, linking infrastructure CapEx to tangible business workflow ROI.</li>
+        <li><strong>Equal Risk Contribution:</strong> Rather than arbitrary equal capital weighting, constituent weights are inversely scaled to volatility and covariance matrices. Lower-volatility, cash-flow stable enterprise software and hyperscaler platforms (ORCL at 10.34%, CRM at 8.93%, NOW at 7.52%) receive higher capital allocations, while high-beta hardware engines (SMCI at 5.64%, TSM at 3.77%, QCOM at 3.04%) are sized to equalize portfolio risk contribution.</li>
+        <li><strong>Factor Diversification:</strong> Balances pure-play compute silicon (NVDA, MRVL, MU, TSM, QCOM), server & optical networking infrastructure (SMCI, ANET, DELL), and enterprise software workflow adoption (CRM, NOW, PLTR, INTU, ADBE, SNOW).</li>
       </ul>
 
-      <h4>2. Supply-Chain Bottlenecks & Pricing Power</h4>
+      <h4>2. Hyperscaler CapEx & Enterprise Software ROI</h4>
       <ul>
-        <li><strong>TSMC CoWoS Advanced Packaging:</strong> 2.5D/3D interposer capacity remains fully booked into 2026/2027, preserving pricing power across advanced nodes.</li>
-        <li><strong>Networking & Fabric Silicon:</strong> Broadcom (AVGO) captures substantial margins as cluster fabrics scale to 800G and 1.6T Ethernet standards.</li>
+        <li><strong>Enterprise AI Monetization:</strong> Enterprise SaaS platforms (Salesforce Agentforce, ServiceNow Now Assist, Palantir AIP) are translating foundational model capabilities into high-margin recurring business workflows.</li>
+        <li><strong>Supply-Chain Bottlenecks:</strong> TSMC CoWoS packaging and Micron HBM3e/4 memory bandwidth continue to govern merchant silicon delivery schedules, supporting structural pricing power.</li>
       </ul>
 
-      <h4>3. Quantitative Risk & Portfolio Construction Guidelines</h4>
+      <h4>3. Quantitative Risk & Construction Guidelines</h4>
       <ul>
-        <li><strong>Weighted Beta:</strong> 1.46 reflects high growth and momentum characteristics, mitigated by equal 10% weighting across cash-flow generative hyperscalers and pure-play hardware suppliers.</li>
-        <li><strong>Benchmark Rebalancing:</strong> Maintain equal 10% weights pending customized optimization (mean-variance, risk parity, or maximum Sharpe ratio).</li>
+        <li><strong>Target Volatility:</strong> Risk-parity construction achieves superior risk-adjusted return (Sharpe ratio) relative to traditional equal-weight tech baskets by attenuating semiconductor cycle drawdowns.</li>
+        <li><strong>Systematic Rebalancing:</strong> Rebalance back to risk-parity targets when constituent weights drift by more than +/- 1.5% from target weights.</li>
       </ul>
     </div>
   `;
@@ -2171,5 +2362,7 @@ window.classifySignal = classifySignal;
 window.getSignalTooltip = getSignalTooltip;
 window.buildPortfolioHoldingsPayload = buildPortfolioHoldingsPayload;
 window.getResearchNote = getResearchNote;
+window.PORTFOLIO = PORTFOLIO;
 window.PORTFOLIO_CONSTITUENTS = PORTFOLIO_CONSTITUENTS;
+window.COMPANY_LOOKUP = COMPANY_LOOKUP;
 window.appState = appState;

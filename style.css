@@ -928,6 +928,12 @@ button {
   background: var(--color-green-dim);
 }
 
+.sector-hardwareinfra {
+  color: #FB923C;
+  border-color: rgba(251, 146, 60, 0.35);
+  background: rgba(251, 146, 60, 0.05);
+}
+
 /* Quant Score Progress Cell */
 .quant-score-cell {
   display: flex;
@@ -1460,3 +1466,86 @@ button {
   font-size: 0.6875rem;
   color: var(--text-muted);
 }
+
+/* ==========================================
+   Per-Row Error States (Non-blocking Quote/Sentiment Failures)
+   ========================================== */
+.row-has-error {
+  background-color: rgba(248, 113, 113, 0.04) !important;
+}
+
+.row-has-error:hover {
+  background-color: rgba(248, 113, 113, 0.09) !important;
+}
+
+.price-cell-with-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.signal-cell-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.row-error-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: #F87171;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
+  cursor: help;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.row-sentiment-error-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.63rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: #FBBF24;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  padding: 0.08rem 0.35rem;
+  border-radius: var(--radius-sm);
+  cursor: help;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.row-warning-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.insp-error-banner {
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: #FCA5A5;
+  font-size: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
