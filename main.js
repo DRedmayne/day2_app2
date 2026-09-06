@@ -1,6 +1,12 @@
 // 17-Stock Risk-Parity AI Portfolio Dashboard • Main Application Logic
 // Risk-Parity Strategy Constituents: ORCL, CRM, NVDA, NOW, MSFT, MRVL, MU, PLTR, SMCI, INTU, META, ANET, ADBE, SNOW, DELL, TSM, QCOM
 
+import Chart from 'chart.js/auto';
+
+// Module-level Chart.js instance for the Constituent Deep-Dive chart
+let deepDiveChart = null;
+let chartLoadingTimeout = null;
+
 // 17-Stock risk-parity-optimized portfolio array
 const PORTFOLIO = [
   { ticker: "ORCL", weight: 10.34 },
@@ -1246,103 +1252,266 @@ function inspectStock(ticker) {
     }
   }
 
-  // Render 60-90 Day Full SVG Chart with 50-Day SMA Overlay
-  renderStockSvgChart(data ? data.series : [], stock);
+  // Render 60-Day Deep-Dive Chart using Chart.js with in-place lifecycle & trendline
+  renderDeepDiveChart(data ? data.series : [], stock);
 }
 
-// Render Full 60-90 Day Interactive SVG Chart in Inspector with 50-Day SMA Overlay
-function renderStockSvgChart(series, stock) {
+// Calculate least-squares linear regression trendline over the series closes
+function calculateLinearRegression(series) {
+  if (!series || series.length < 2) {
+    return series ? series.map(s => s.close) : [];
+  }
+
+  const n = series.length;
+  let sumX = 0;
+  let sumY = 0;
+  let sumXY = 0;
+  let sumXX = 0;
+
+  for (let i = 0; i < n; i++) {
+    const x = i;
+    const y = series[i].close;
+    sumX += x;
+    sumY += y;
+    sumXY += x * y;
+    sumXX += x * x;
+  }
+
+  const denominator = (n * sumXX - sumX * sumX);
+  const slope = denominator !== 0 ? (n * sumXY - sumX * sumY) / denominator : 0;
+  const intercept = (sumY - slope * sumX) / n;
+
+  return series.map((_, i) => Number((slope * i + intercept).toFixed(2)));
+}
+
+// Show loading state overlay on chart area
+function showChartLoading(tickerName) {
+  const overlay = document.getElementById('chart-loading-overlay');
+  const text = document.getElementById('chart-loading-text');
+  if (overlay) {
+    if (text) text.textContent = tickerName ? `Updating ${tickerName} series & trendline...` : 'Updating chart...';
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+  }
+}
+
+// Hide loading state overlay on chart area
+function hideChartLoading() {
+  const overlay = document.getElementById('chart-loading-overlay');
+  if (overlay) {
+    overlay.style.opacity = '0';
+    setTimeout(() => {
+      if (overlay.style.opacity === '0') {
+        overlay.style.display = 'none';
+      }
+    }, 180);
+  }
+}
+
+// Render Constituent Deep-Dive Chart using Chart.js with in-place update & trendline recalculation
+function renderDeepDiveChart(series, stock) {
   const container = document.getElementById('chart-svg-wrapper');
   if (!container) return;
 
-  if (!series || series.length === 0) {
-    container.innerHTML = `<p class="placeholder" style="padding: 2rem;">No chart data available for ${stock.ticker}</p>`;
-    return;
+  const currentStock = stock || PORTFOLIO_CONSTITUENTS.find(s => s.ticker === appState.activeTicker);
+  if (!currentStock) return;
+
+  // 1. Show brief loading state on chart area
+  showChartLoading(currentStock.ticker);
+
+  // 2. Debounce/schedule render to allow loading UI transition
+  if (chartLoadingTimeout) {
+    clearTimeout(chartLoadingTimeout);
   }
 
-  const closes = series.map(s => s.close);
-  const minPrice = Math.min(...closes);
-  const maxPrice = Math.max(...closes);
-  const priceRange = (maxPrice - minPrice) || 1;
+  chartLoadingTimeout = setTimeout(() => {
+    try {
+      // Ensure canvas element exists in container
+      let canvas = document.getElementById('deep-dive-chart-canvas');
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = 'deep-dive-chart-canvas';
+        container.prepend(canvas);
+      }
 
-  const w = container.clientWidth || 720;
-  const h = 240;
-  const padding = { top: 20, right: 30, bottom: 30, left: 55 };
-  const innerW = Math.max(100, w - padding.left - padding.right);
-  const innerH = h - padding.top - padding.bottom;
+      // Check if deepDiveChart already exists: if so, call deepDiveChart.destroy() first
+      if (deepDiveChart) {
+        deepDiveChart.destroy();
+        deepDiveChart = null;
+      }
 
-  // Horizontal Grid Lines & Y-Axis Labels
-  const numGridLines = 4;
-  let gridSvg = '';
-  for (let i = 0; i <= numGridLines; i++) {
-    const yVal = minPrice + (priceRange * (i / numGridLines));
-    const yPos = padding.top + innerH - (innerH * (i / numGridLines));
-    gridSvg += `
-      <line x1="${padding.left}" y1="${yPos}" x2="${padding.left + innerW}" y2="${yPos}" stroke="#1E2638" stroke-dasharray="3,3" />
-      <text x="${padding.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">$${yVal.toFixed(1)}</text>
-    `;
-  }
+      if (!series || series.length === 0) {
+        hideChartLoading();
+        return;
+      }
 
-  // Date Labels (First, Mid, Last)
-  const firstDate = series[0].date;
-  const midDate = series[Math.floor(series.length / 2)].date;
-  const lastDate = series[series.length - 1].date;
+      // Update range info header
+      const rangeInfo = document.getElementById('chart-range-info');
+      const data = appState.stockDataMap[currentStock.ticker];
+      const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : currentStock.isAboveSma50;
+      const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : currentStock.sma50;
+      if (rangeInfo) {
+        rangeInfo.textContent = `${series.length} Trading Days • Linear Regression Trendline • 50D SMA: $${(smaVal || 0).toFixed(2)} (${isAbove ? 'Above SMA50' : 'Below SMA50'})`;
+      }
 
-  const dateLabelsSvg = `
-    <text x="${padding.left}" y="${h - 8}" font-size="10" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">${firstDate}</text>
-    <text x="${padding.left + innerW / 2}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">${midDate}</text>
-    <text x="${padding.left + innerW}" y="${h - 8}" font-size="10" text-anchor="end" fill="#7E8B9F" font-family="'JetBrains Mono', monospace">${lastDate}</text>
-  `;
+      const headingEl = document.getElementById('chart-heading-title');
+      if (headingEl) {
+        headingEl.textContent = `${currentStock.ticker} (${currentStock.name}) • Daily Closes & Trendline`;
+      }
 
-  // Polyline Path Points for Price Series
-  const points = series.map((s, idx) => {
-    const x = padding.left + (idx / (series.length - 1)) * innerW;
-    const y = padding.top + innerH - ((s.close - minPrice) / priceRange) * innerH;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
+      // Linear regression recalculation over the closes for the newly selected ticker
+      const trendlineData = calculateLinearRegression(series);
 
-  const pathStr = points.join(' ');
-  const areaPoints = `${padding.left},${padding.top + innerH} ${pathStr} ${padding.left + innerW},${padding.top + innerH}`;
+      // 50-Day Simple Moving Average overlay
+      const sma50Data = [];
+      const hasSma = series.length >= 50;
+      if (hasSma) {
+        for (let i = 0; i < series.length; i++) {
+          if (i < 49) {
+            sma50Data.push(null);
+          } else {
+            const slice = series.slice(i - 49, i + 1);
+            const avg = slice.reduce((acc, c) => acc + c.close, 0) / 50;
+            sma50Data.push(Number(avg.toFixed(2)));
+          }
+        }
+      }
 
-  // 50-Day Simple Moving Average (SMA50) dashed line overlay (Deep Amber/Gold #D4A017)
-  let smaSvg = '';
-  if (series.length >= 50) {
-    const smaPoints = [];
-    for (let i = 49; i < series.length; i++) {
-      const slice50 = series.slice(i - 49, i + 1);
-      const sma = slice50.reduce((acc, c) => acc + c.close, 0) / 50;
-      const x = padding.left + (i / (series.length - 1)) * innerW;
-      const y = padding.top + innerH - ((sma - minPrice) / priceRange) * innerH;
-      smaPoints.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      const isUp = series[series.length - 1].close >= series[0].close;
+      const primaryColor = isUp ? '#4ADE80' : '#F87171';
+      const fillColor = isUp ? 'rgba(74, 222, 128, 0.08)' : 'rgba(248, 113, 113, 0.08)';
+
+      const ctx = canvas.getContext('2d');
+      deepDiveChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: series.map(s => s.date),
+          datasets: [
+            {
+              label: `${currentStock.ticker} Close Price`,
+              data: series.map(s => s.close),
+              borderColor: primaryColor,
+              backgroundColor: fillColor,
+              fill: true,
+              borderWidth: 2.2,
+              tension: 0.15,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: primaryColor,
+              order: 1
+            },
+            {
+              label: 'Linear Regression Trendline',
+              data: trendlineData,
+              borderColor: '#38BDF8',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              fill: false,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              pointHoverBackgroundColor: '#38BDF8',
+              tension: 0,
+              order: 2
+            },
+            ...(hasSma ? [{
+              label: '50-Day SMA',
+              data: sma50Data,
+              borderColor: '#D4A017',
+              borderWidth: 1.8,
+              borderDash: [3, 3],
+              fill: false,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              pointHoverBackgroundColor: '#D4A017',
+              tension: 0.1,
+              order: 3
+            }] : [])
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          animation: {
+            duration: 320,
+            easing: 'easeOutQuart'
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              align: 'end',
+              labels: {
+                color: '#94A3B8',
+                boxWidth: 12,
+                boxHeight: 12,
+                padding: 10,
+                font: {
+                  family: "'JetBrains Mono', monospace",
+                  size: 11
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              borderColor: '#334155',
+              borderWidth: 1,
+              padding: 10,
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              titleFont: { family: "'JetBrains Mono', monospace", size: 11, weight: '600' },
+              bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+              callbacks: {
+                label: function(context) {
+                  const val = context.parsed.y;
+                  if (val === null || val === undefined) return '';
+                  return ` ${context.dataset.label}: $${val.toFixed(2)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                color: 'rgba(51, 65, 85, 0.25)',
+                drawBorder: false
+              },
+              ticks: {
+                color: '#64748B',
+                font: { family: "'JetBrains Mono', monospace", size: 10 },
+                maxTicksLimit: 7,
+                maxRotation: 0
+              }
+            },
+            y: {
+              grid: {
+                color: 'rgba(51, 65, 85, 0.25)',
+                drawBorder: false
+              },
+              ticks: {
+                color: '#64748B',
+                font: { family: "'JetBrains Mono', monospace", size: 10 },
+                callback: function(val) {
+                  return '$' + Number(val).toFixed(0);
+                }
+              }
+            }
+          }
+        }
+      });
+    } catch (err) {
+      console.error('Error rendering deep dive chart:', err);
+    } finally {
+      hideChartLoading();
     }
-    if (smaPoints.length > 0) {
-      smaSvg = `<polyline fill="none" stroke="#D4A017" stroke-width="2.2" stroke-dasharray="4,4" stroke-linecap="round" points="${smaPoints.join(' ')}" />`;
-    }
-  }
-
-  const isUp = series[series.length - 1].close >= series[0].close;
-  const primaryColor = isUp ? '#4ADE80' : '#F87171';
-  const fillColor = isUp ? 'rgba(74, 222, 128, 0.08)' : 'rgba(248, 113, 113, 0.08)';
-
-  // Range info header update
-  const rangeInfo = document.getElementById('chart-range-info');
-  if (rangeInfo) {
-    const data = appState.stockDataMap[stock.ticker];
-    const isAbove = (data && data.isAboveSma50 !== undefined) ? data.isAboveSma50 : stock.isAboveSma50;
-    const smaVal = (data && data.sma50 !== undefined) ? data.sma50 : stock.sma50;
-    rangeInfo.textContent = `${series.length} Trading Days • 50D SMA: $${(smaVal || 0).toFixed(2)} (${isAbove ? 'Above SMA50' : 'Below SMA50'})`;
-  }
-
-  container.innerHTML = `
-    <svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      ${gridSvg}
-      ${dateLabelsSvg}
-      <polygon fill="${fillColor}" points="${areaPoints}" />
-      <polyline fill="none" stroke="${primaryColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pathStr}" />
-      ${smaSvg}
-    </svg>
-  `;
+  }, 130);
 }
+
+// Alias for backwards compatibility
+const renderStockSvgChart = renderDeepDiveChart;
 
 // Render Rebalance & Factors Table (Tab 4)
 function renderRebalanceTable() {
@@ -1511,12 +1680,10 @@ function setupEventHandlers() {
     });
   }
 
-  // Responsive SVG Redraw on Window Resize
+  // Responsive Chart Resize on Window Resize
   window.addEventListener('resize', () => {
-    const stock = PORTFOLIO_CONSTITUENTS.find(s => s.ticker === appState.activeTicker);
-    if (stock) {
-      const data = appState.stockDataMap[stock.ticker];
-      renderStockSvgChart(data ? data.series : [], stock);
+    if (deepDiveChart) {
+      deepDiveChart.resize();
     }
   });
 
@@ -2362,6 +2529,12 @@ window.classifySignal = classifySignal;
 window.getSignalTooltip = getSignalTooltip;
 window.buildPortfolioHoldingsPayload = buildPortfolioHoldingsPayload;
 window.getResearchNote = getResearchNote;
+window.renderDeepDiveChart = renderDeepDiveChart;
+window.calculateLinearRegression = calculateLinearRegression;
+Object.defineProperty(window, 'deepDiveChart', {
+  get: () => deepDiveChart,
+  configurable: true
+});
 window.PORTFOLIO = PORTFOLIO;
 window.PORTFOLIO_CONSTITUENTS = PORTFOLIO_CONSTITUENTS;
 window.COMPANY_LOOKUP = COMPANY_LOOKUP;

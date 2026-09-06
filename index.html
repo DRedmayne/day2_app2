@@ -259,14 +259,18 @@
           <!-- Per-Constituent Error Notice Banner if price or sentiment fetch fails -->
           <div id="insp-error-banner" class="insp-error-banner" style="display: none;"></div>
 
-          <!-- Price & Volume 90-Day SVG Chart Container -->
-          <div class="chart-container">
+          <!-- Price & Volume 60-Day Deep-Dive Chart Container -->
+          <div class="chart-container" id="deep-dive-chart-container">
             <div class="chart-header">
-              <h4>60-90 Day Daily Close & Trendline</h4>
-              <span class="chart-range-label" id="chart-range-info">Twelve Data Daily Closes • 50-Day SMA Overlay</span>
+              <h4 id="chart-heading-title">60-Day Daily Close &amp; Trendline</h4>
+              <span class="chart-range-label" id="chart-range-info">Linear Regression Trendline • 50-Day SMA Overlay</span>
             </div>
             <div id="chart-svg-wrapper" class="chart-wrapper">
-              <!-- SVG chart inserted here -->
+              <canvas id="deep-dive-chart-canvas"></canvas>
+              <div id="chart-loading-overlay" class="chart-loading-overlay" style="display: none;">
+                <div class="chart-spinner"></div>
+                <span id="chart-loading-text">Loading constituent chart...</span>
+              </div>
             </div>
           </div>
 

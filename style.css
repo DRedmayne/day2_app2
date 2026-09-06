@@ -1122,8 +1122,52 @@ button {
 
 .chart-wrapper {
   width: 100%;
-  height: 240px;
+  height: 250px;
   position: relative;
+}
+
+.chart-wrapper canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.chart-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  z-index: 10;
+  border-radius: var(--radius-sm);
+  transition: opacity 0.18s ease-in-out;
+  pointer-events: none;
+}
+
+.chart-spinner {
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid rgba(56, 189, 248, 0.2);
+  border-top-color: #38BDF8;
+  border-radius: 50%;
+  animation: chart-spin-kf 0.65s linear infinite;
+}
+
+@keyframes chart-spin-kf {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#chart-loading-text {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: #94A3B8;
+  letter-spacing: 0.02em;
 }
 
 /* Metric Boxes Grid */
